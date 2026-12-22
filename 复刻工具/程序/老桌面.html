@@ -106,7 +106,7 @@ const ms=(x,y)=>`<svg id="ms" style="left:${x}px;top:${y}px" viewBox="0 0 13 18"
 const im=(p,c)=>`<div class="im" style="left:70px;top:48px"><p>${p}|</p><div>${c.map((x,i)=>i?`${i+1}.${x}`:`<b>1.${x}</b>`).join(' ')}　‹ ›</div></div>`;
 const S={
 1:()=>desk+pal+chat(640,54,'妈','flo','平平安安就好',[['妈','20:58:40','吃饭没有']],'')+chat(520,100,'小禾','gir','手术完我要吃火锅 ^_^',[['小禾','21:03:03','哥 你还在店里吗'],['小禾','21:03:21','妈今天又去借钱了'],['小屿','21:03:33','你别管这个',1],['小禾','21:03:35','我都听见了']],'明天哥来',im("kan'ni",['看你','看','砍','刊','坎']))+bar([['im','来信2008'],['ai','AI 助手'],['flo','与 妈 聊天中'],['gir','与 小禾 聊天中']],3,'21:03')+ms(1010,330),
-2:()=>desk+pal+ex(280,76,1290,900,'照片',th(0,'boss','DSC01214.JPG')+th(1,'club','DSC01215.JPG')+th(2,'home','DSC01216.JPG',1)+th(3,'rain','CAM_1216.JPG'),1)+view(330,46,'boss','DSC01214.JPG')+bar([['im','来信2008'],['ai','AI 助手'],['fo','照片'],['pi','DSC01214.JPG - 图…']],3,'21:14')+ms(1160,560),
+2:()=>desk+pal+ex(280,76,1290,900,'照片',th(0,'修车铺_白天正面','DSC01214.JPG')+th(1,'club','DSC01215.JPG')+th(2,'home','DSC01216.JPG',1)+th(3,'rain','CAM_1216.JPG'),1)+view(330,46,'修车铺_白天正面','DSC01214.JPG')+bar([['im','来信2008'],['ai','AI 助手'],['fo','照片'],['pi','DSC01214.JPG - 图…']],3,'21:14')+ms(620,330),
 3:()=>desk+date+`<div class="nt">${U('im').replace('<svg','<svg style="width:22px;height:22px;display:inline-block;vertical-align:-4px"')} 来信2008${U('gir','a')}<div><b>小禾</b><br>(526×××482)<br>上线了。</div></div>`+bar([['ai','AI 助手'],['pc','日期和时间 属性']],1,'21:03')+ms(880,610)};
 document.getElementById('d').innerHTML=S[location.hash.slice(1)||1]();
 </script></html>
