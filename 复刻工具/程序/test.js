@@ -54,6 +54,11 @@ assert.throws(() => 编译('[换人] 甲 | 猫'), /头像只能是/);
   const tl = 编译(解码(fs.readFileSync(path.join(d, '别打那个电话.txt')))), 旧 = tl.ops.find(o => o.type === 'old'), 数 = tl.ops.find(o => o.type === 'count'); assert.strictEqual(tl.style, '老桌面');
   const 尾 = 旧.s + tl.total - 旧.t; assert(旧.s > 21 * 3600 + 8 * 60, '要在 21:08 偷拍之后'); assert(尾 < 数.to, '倒计时不能在片子里走完');
   for (const o of tl.ops) if (o.img) assert(fs.existsSync(path.join(__dirname, '..', '素材', '图片', o.img + '.jpg')), '缺照片：' + o.img);
+  { // 第一集：电话在 21:20 之后才响，正好通话 19 秒，没有超过 20 秒的空等
+    const 集 = 编译(解码(fs.readFileSync(path.join(d, '..', '剧本草稿', '别打那个电话_第一集.txt')))), 一 = k => 集.ops.find(o => o.type === k), 钟 = 一('old'), 秒 = o => 钟.s + o.t - 钟.t;
+    assert.ok(秒(一('offline')) < 21 * 3600 + 1200 && 秒(一('call')) >= 21 * 3600 + 1200); assert.strictEqual(一('hang').sec, 19);
+    const 话 = 集.ops.filter(o => o.type === 'sub'); for (let i = 1; i < 话.length; i++) assert.ok(话[i].t - 话[i - 1].t < 20, `“${话[i].text}”之前空太久`);
+  }
   assert.throws(() => 编译('[风格] 老桌面\n[瞎写] x'), /第 2 行/); assert.throws(() => 编译('[风格] 老桌面\n[对方] 在'), /上线/); assert.throws(() => 编译('[风格] 老桌面\n[关] 图'), /没有打开/);
 }
 assert.strictEqual(解析('\n# 备注\n【我】 好')[0].arg, '好');

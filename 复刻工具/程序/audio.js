@@ -23,6 +23,9 @@ function 合成(tl) {
   // 窗外很远的虫鸣，压得很低；断电后屋里安静了才听得清
   for (let t0 = 0.5; t0 < tl.total; t0 += 0.9 + rnd() * 0.8) { const f = 4300 + rnd() * 120, g = 0.0035 * (0.6 + rnd() * 0.6) * (t0 > 断 + 0.8 ? 2 : 1); for (let c = 0; c < 9; c++) { const s = Math.floor((t0 + c * 0.034) * R); for (let i = 0; i < 0.02 * R && s + i < N; i++) { const v = g * Math.sin(Math.PI * i / (0.02 * R)) ** 2 * Math.sin(2 * Math.PI * f * i / R); L[s + i] += v * 0.5; Q[s + i] += v; S[s + i] += v * 0.6; } } }
   for (const o of tl.ops) switch (o.type) {
+    case 'sms': 放('msg', o.t, 0.2, -0.2, 1.15, 0.12); break;
+    case 'call': for (let k = 0; k < o.n; k++) 放('ring', o.t + k * 3.1, 0.22, -0.5, 1, 0.9); break;
+    case 'hang': for (let k = 0; k < 4; k++) { const s = Math.floor((o.t + 0.3 + k * 0.7) * R); for (let i = 0; i < 0.35 * R && s + i < N; i++) { const v = 0.05 * Math.min(1, i / 200, (0.35 * R - i) / 200) * Math.sin(2 * Math.PI * 450 * i / R); L[s + i] += v; Q[s + i] += v; } } break;
     case 'phone': { // 拨号音（真实电话的双音频频率）和回铃音
       const 表 = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], 0: [941, 1336] };
       const 音 = (t0, d, fs, g) => { const s = Math.floor(t0 * R), n = Math.floor(d * R); for (let i = 0; i < n && s + i < N; i++) { const e = Math.min(1, i / 200, (n - i) / 200), v = g * e * fs.reduce((a, f) => a + Math.sin(2 * Math.PI * f * i / R), 0); L[s + i] += v; Q[s + i] += v; S[s + i] += v * 0.2; } };
@@ -54,7 +57,7 @@ function 合成(tl) {
     case 'door': 放('boom', o.t, 0.5, 0, 0.7, 0.4); break;
     case 'drop': 放('switch', o.t, 0.25, 0, 1.4, 0.2); break;
     case 'off': 放('switch', o.t, 0.8, 0.5, 0.85, 0.7); break;
-    case 'sound': 放(o.id, o.t, o.id === 'knock' ? 0.6 : 0.45, -0.4, 1, 0.9); break;
+    case 'sound': 放(o.id, o.t, ({ knock: 0.6, creak: 0.2, shutter: 0.25, unplug: 0.5 })[o.id] || 0.45, -0.4, 1, 0.9); break;
   }
   // 小房间混响：梳状 + 全通
   const 混 = (偏) => { let o = new Float32Array(N); for (const [d, g] of [[1116, .77], [1188, .76], [1277, .75], [1356, .74], [1491, .72], [1617, .70]]) { const b = new Float32Array(d + 偏); let p = 0, lp = 0; for (let i = 0; i < N; i++) { const y = b[p]; lp = y * 0.6 + lp * 0.4; b[p] = S[i] + lp * g; p = (p + 1) % b.length; o[i] += y / 6; } } for (const d of [556, 441, 225]) { const b = new Float32Array(d + 偏); let p = 0; for (let i = 0; i < N; i++) { const y = b[p]; b[p] = o[i] + y * 0.5; o[i] = y - o[i] * 0.5; p = (p + 1) % b.length; } } return o; };
