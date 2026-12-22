@@ -1,105 +1,185 @@
 <!DOCTYPE html><html lang="zh"><meta charset="utf-8"><title>舞台</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1920px;height:1080px;overflow:hidden;background:#000;font:20px/1.5 "Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;color:#111}
-#cam{position:absolute;width:1920px;height:1080px;transform-origin:0 0}
-#bg{position:absolute;inset:0}
-.win{position:absolute;top:140px;height:710px;display:flex;flex-direction:column}
-#ai{left:130px;width:800px;background:#faf9f5;border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}
-#aihead{padding:14px 28px;color:#77736a;font-size:17px;border-bottom:1px solid #e8e5dc}
-.log{flex:1;overflow:hidden;min-height:0}
-#ailog{padding:22px 32px;font:23px/1.6 Georgia,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
-#ailog p{margin:0 0 16px}
-.u{margin:0 0 20px auto;width:fit-content;max-width:75%;background:#f0ede5;border-radius:16px;padding:12px 20px;font:21px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
-.dim{color:#8b867b}.star{color:#d97757}
-.tool{border:3px solid #c8463c;background:#fdf1ef;border-radius:14px;padding:14px 20px;margin-bottom:20px;font:18px/1.6 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#777}
-.tool b{color:#9c2a22;font-size:20px}.tool i{float:right;color:#3b8f4e;font-style:normal}
-#aibox{margin:0 28px 24px;height:124px;background:#fff;border:1px solid #dedace;border-radius:20px;padding:16px 20px;position:relative;font-size:21px}
-#aisend{position:absolute;right:14px;bottom:12px;width:42px;height:42px;border-radius:11px;color:#fff;text-align:center;font:26px/40px sans-serif;background:#ebbfae}
-#chat{left:990px;width:760px;background:#fff;border:4px solid #0a4fd6;border-top:0;border-radius:9px 9px 0 0}
-#chathead{background:linear-gradient(#3b8cf5,#0a50d8 25%,#0a4fd6);color:#fff;font-weight:bold;height:44px;line-height:44px;padding:0 14px;margin:0 -4px;border-radius:9px 9px 0 0}
-#chathead span{float:right;background:#e0452c;border:1px solid #fff;border-radius:4px;width:30px;height:28px;line-height:25px;text-align:center;margin-top:8px}
-#chatlog{padding:16px 22px;font-size:22px}
-.n{color:#1b4fb0;font-size:19px}.n.me{color:#238236}.m{padding:0 0 12px 18px}
-#bar{background:#e8eef9;color:#3a5fa8;padding:4px 20px;letter-spacing:14px}
-#chatbox{height:104px;padding:10px 18px;font-size:22px;position:relative}
-#btns{background:#ece9d8;height:56px;text-align:right;padding:9px 16px}
-#btns b{font-weight:normal;display:inline-block;border:1px solid #7f9db9;background:#f8f7f2;border-radius:4px;padding:2px 16px;margin-left:10px}
-.c{display:inline-block;width:2px;height:25px;background:#111;vertical-align:-5px}
-.ime{position:absolute;z-index:9;background:#fff;border:2px solid #7c97c9;box-shadow:3px 3px 5px #0004;padding:4px 14px;white-space:nowrap;font:20px/1.6 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#1b4fb0}
-.ime div{border-top:1px solid #ddd;color:#d9541e}
-#task{position:absolute;bottom:0;left:0;right:0;height:42px;background:linear-gradient(#4a8df0,#245edc 15%,#1c4fc4);color:#fff;line-height:42px}
-#task b{display:inline-block;background:linear-gradient(#5fb653,#2f8a2c);padding:0 26px;border-radius:0 14px 14px 0;margin-right:14px}
-#task i{font-style:normal;display:inline-block;background:#3b7bea;height:34px;line-height:34px;padding:0 20px;margin-right:6px;border-radius:4px}
-#clock{position:absolute;right:0;top:0;background:#1391e8;padding:0 22px}
-#mouse{position:absolute;width:26px;height:36px}
-#sub{position:absolute;bottom:56px;width:100%;text-align:center}
-#sub span{background:#000b;color:#fff;font:42px/1.5 Georgia,"Noto Serif CJK SC",SimSun,serif;padding:6px 26px;border-radius:8px}
-#black{position:absolute;inset:0;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;font:52px/1.8 "Noto Serif CJK SC",SimSun,serif}
-.tool.calm{border:2px solid #dcd7ca;background:#fff}.tool.calm b{color:#333}
-.sys{text-align:center;color:#999;font-size:19px;padding:4px 0 14px}
-.acro{border:1px solid #dcd7ca;background:#fff;border-radius:14px;padding:12px 24px;margin-bottom:20px;font-size:23px;line-height:1.7}
-.acro b{display:inline-block;width:44px;font-size:28px;line-height:1.3;margin-right:6px;text-align:center;border-radius:6px}
-.acro b.hot{background:#c8332a;color:#fff}.acro .fade{color:#c4c0b6}
+body{width:1920px;height:1080px;overflow:hidden;background:#000;font:20px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#111;-webkit-font-smoothing:antialiased}
+#cam{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#wall{position:absolute;width:1920px;height:1080px}
+.ico{position:absolute;left:18px;width:92px;text-align:center;color:#fff;font-size:16px;line-height:1.25;text-shadow:1px 1px 2px #000,0 0 3px #000}.ico svg{width:46px;height:46px;display:block;margin:0 auto 3px;filter:drop-shadow(1px 2px 2px #0006)}
+.win{position:absolute;display:none;flex-direction:column;background:#ece9d8;border:4px solid #0a4bd0;border-top:0;border-radius:9px 9px 0 0;box-shadow:3px 4px 14px #0007}
+.win.off{border-color:#7a96df}
+.tt{height:38px;flex:none;margin:0 -4px;padding:0 8px 0 12px;border-radius:9px 9px 0 0;color:#fff;font:bold 18px/38px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-shadow:1px 1px 1px #0a1f6b;background:linear-gradient(#0997ff 0,#0053ee 8%,#0050ee 40%,#0066ff 88%,#0066ff 93%,#005bff 95%,#003dd7 96%);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.off .tt{background:linear-gradient(#a3b9ec,#7d9be0 8%,#7b99e1 40%,#82a5e4 88%,#7b99e1);color:#dfe8fb;text-shadow:none}
+.tt span{flex:1;overflow:hidden}.tt i{width:26px;height:26px;border:1px solid #fff;border-radius:4px;background:radial-gradient(circle at 30% 25%,#8fb0ff,#2a5fe8 60%,#1c49c4);position:relative}
+.tt i:before,.tt i:after{content:"";position:absolute}
+.tt .a:before{left:5px;bottom:5px;width:9px;height:4px;background:#fff}.tt .b:before{inset:5px;border:2px solid #fff;border-top-width:4px}
+.tt .x{background:radial-gradient(circle at 30% 25%,#f3a58c,#e0502b 55%,#b9300f)}.tt .x:before,.tt .x:after{left:11px;top:3px;width:3px;height:18px;background:#fff;transform:rotate(45deg)}.tt .x:after{transform:rotate(-45deg)}
+.off .tt i{opacity:.65}
+.log{flex:1;min-height:0;overflow:hidden;position:relative}
+.btn{display:inline-block;border:1px solid #003c74;background:linear-gradient(#fff,#f3f2ea 60%,#dcd8c8);border-radius:4px;padding:2px 16px;font-size:19px}
+.btn.dn{background:linear-gradient(#d5d1c2,#e6e3d6);padding:3px 15px 1px 17px}
+/* 论坛 */
+#bbs{left:120px;top:60px;width:1000px;height:900px}
+#bar1{height:46px;flex:none;background:linear-gradient(#f6f5ee,#e3e0d0);border-bottom:1px solid #b8b49e;position:relative}
+#bar1 b{position:absolute;top:6px;height:33px;border-radius:50%;width:33px;background:radial-gradient(circle at 35% 25%,#a7e58f,#3aa62a 60%,#1f7d13);color:#fff;text-align:center;font:bold 22px/31px sans-serif}
+#rf{position:absolute;left:226px;top:5px;padding:3px 12px;border:1px solid transparent;border-radius:3px;font-size:18px}#rf.dn{border-color:#9c9a86;background:#dcd8c6}
+#adr{height:36px;flex:none;border-bottom:1px solid #b8b49e;padding:4px 10px;font-size:17px;display:flex;gap:8px;align-items:center}#adr div{flex:1;background:#fff;border:1px solid #7f9db9;height:27px;line-height:25px;padding:0 8px;font-family:Arial,"Microsoft YaHei",sans-serif}
+#page{background:#fff}#pg{padding:0 0 60px;position:relative}
+.hd{background:linear-gradient(#e9f3fb,#c9e0f2);border-bottom:2px solid #7fb0d6;padding:12px 24px;color:#1f5f93;font-weight:bold;font-size:24px}.hd small{font-weight:normal;font-size:16px;color:#6d93b3;margin-left:14px}
+.nav{padding:8px 24px;color:#7a8b99;font-size:16px;border-bottom:1px dotted #b9cddd}
+.ti{padding:13px 24px 9px;font-size:26px;font-weight:bold;color:#c22}.ti small{font-weight:normal;color:#888;font-size:16px;float:right;margin-top:9px}
+.fl{display:flex;border:1px solid #c5d9e8;margin:0 20px 10px}.fl .l{width:138px;flex:none;background:#f0f7fc;border-right:1px solid #c5d9e8;padding:12px 0;text-align:center;font-size:17px;color:#1f5f93}
+.av{width:74px;height:74px;margin:0 auto 5px;border:1px solid #b6c9d8;background:#dde8f0;padding:4px}.av svg{width:100%;height:100%;display:block}.fl .l small{color:#999;display:block;font-size:14px}
+.fl .r{flex:1;padding:8px 18px 14px;font-size:21px;line-height:1.65}.fl .r em{display:block;font:15px/1.9 Arial,"Microsoft YaHei",sans-serif;color:#999;border-bottom:1px dotted #ccd;margin-bottom:8px}.fl .r img{width:250px;border:1px solid #ccc;padding:4px;display:block;margin-top:10px}
+.sb{position:absolute;right:0;top:0;bottom:0;width:20px;background:#f3f2ea;border-left:1px solid #dcdacb}.sb u{position:absolute;left:1px;right:1px;border:1px solid #8fa9e6;border-radius:3px;background:linear-gradient(90deg,#cddcfd,#b3c9fb)}
+.st{height:26px;flex:none;font:15px/26px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;padding:0 10px;border-top:1px solid #cbc7b3;color:#444}
+/* 聊天 */
+#chat{left:990px;top:140px;width:760px;height:710px;background:#eef5fd}
+#chat .who{height:62px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(#dcebfb,#c5dcf6);border-bottom:1px solid #9dbde2;font-size:20px}#chat .who .av{width:46px;height:46px;margin:0;padding:2px}#chat .who small{color:#5c7da5;font-size:16px;margin-left:8px}
+#chatlog{background:#fff;padding:12px 40px 6px 20px;font-size:21px}
+.n{color:#0a62b4;font-size:18px;line-height:1.55}.n.me{color:#128040}.m{padding:0 0 9px 16px;line-height:1.5}.m img{height:150px;display:block;border:1px solid #bbb;padding:3px;margin-top:2px}
+.sys{text-align:center;color:#999;font-size:17px;padding:3px 0 10px}
+.k{display:inline-block;transform-origin:50% 60%}
+#tb{height:36px;flex:none;background:linear-gradient(#f2f8ff,#d5e6f9);border-top:1px solid #9dbde2;border-bottom:1px solid #c4d8ef;padding:4px 14px;display:flex;gap:15px;align-items:center}#tb svg{width:23px;height:23px}
+.in{position:relative;background:#fff;font-size:21px;line-height:1.5}
+#chatbox{height:104px;flex:none;padding:8px 16px}
+#btns{height:56px;flex:none;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 16px;background:linear-gradient(#e3effc,#cbdff6)}
+.c{display:inline-block;width:0;height:25px;border-left:2px solid #111;margin-right:-2px;vertical-align:-5px}.c.h{border-color:transparent}
+.ime{position:absolute;z-index:9;background:#fff;border:1px solid #6f8fc4;border-radius:3px;box-shadow:2px 3px 6px #0005;white-space:nowrap;font:20px/1.55 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#24519c;min-width:200px}
+.ime p{padding:1px 12px;border-bottom:1px solid #d5e0f2;font-family:Arial}.ime div{padding:2px 12px;color:#222}.ime div span{margin-right:14px}.ime div span:first-child{color:#d6341c}
+#inv{position:absolute;left:196px;top:330px;width:360px;height:150px;background:linear-gradient(#fffef2,#fff6cf);border:1px solid #d3b562;border-radius:5px;box-shadow:2px 4px 12px #0005;text-align:center;padding-top:22px;z-index:5}#inv .btn{position:absolute;top:97px;width:110px}
+/* AI */
+#ai{left:130px;top:140px;width:800px;height:710px;background:#faf9f5;border:1px solid #d9d5c9;border-radius:14px;box-shadow:0 10px 36px #0007;overflow:hidden}
+#aih{height:46px;flex:none;padding:0 22px;color:#6b675e;font-size:17px;line-height:46px;border-bottom:1px solid #eae7dd}
+#ailog{padding:20px 32px;font:22.5px/1.62 Georgia,"Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;color:#29261f}#ailog p{margin:0 0 14px}
+.u{margin:4px 0 18px auto;width:fit-content;max-width:75%;background:#efece3;border-radius:16px;padding:10px 19px;font:21px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.dim{color:#8b867b}.star{color:#d97757;display:inline-block}
+.tool{border:2px solid #cf4a3e;background:#fdf2f0;border-radius:13px;padding:12px 19px;margin-bottom:18px;font:18px/1.6 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#7b746c}.tool b{color:#9c2a22;font-size:20px}.tool i{float:right;color:#3b8f4e;font-style:normal}.tool.calm{border:1px solid #dcd7ca;background:#fff}.tool.calm b{color:#333}
+#aibox{height:124px;flex:none;margin:0 28px 24px;border:1px solid #dcd8cc;border-radius:19px;padding:14px 20px;box-shadow:0 3px 12px #0000000d}
+#aisend{position:absolute;right:13px;bottom:11px;width:42px;height:42px;border-radius:11px;color:#fff;text-align:center;font:26px/40px sans-serif;background:#ecc3b3}
+/* 看图 */
+#photo{left:420px;top:110px;width:980px;height:800px}#pv{flex:1;background:#2b2b2b;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}#pv img{height:640px}
+.pb{height:52px;flex:none;display:flex;justify-content:center;gap:26px;align-items:center;font-size:23px;color:#33589b}
+#info{position:absolute;right:26px;bottom:26px;width:430px;background:#ece9d8;border:3px solid #0a4bd0;border-top:0;border-radius:7px 7px 0 0;box-shadow:3px 5px 16px #000a;font-size:19px}#info .tt{margin:0 -3px;height:32px;font-size:16px}#info table{margin:10px;width:calc(100% - 20px);background:#fff;border:1px solid #9a9a86;border-collapse:collapse}#info td{padding:6px 12px;border-bottom:1px solid #eee}#info td:first-child{color:#666;width:112px}
+/* 视频 */
+#cam1{left:640px;top:150px;width:680px;height:600px}#cv{width:640px;height:480px;margin:12px auto 0;display:block;background:#000}#cs{padding:7px 18px;font-size:17px;color:#444;display:flex;justify-content:space-between}
+/* 路由器 */
+#router{left:300px;top:130px;width:1100px;height:660px}#rt{background:#fff;display:flex;height:100%}#rt .s{width:200px;background:#21486b;color:#c9dbea;font-size:18px;padding:14px 0}#rt .s div{padding:7px 22px}#rt .s .on{background:#f7941d;color:#fff}
+#rt .g{flex:1;padding:18px 26px}#rt h3{color:#21486b;font-size:23px;border-bottom:3px solid #f7941d;padding-bottom:7px;margin-bottom:16px}#rt table{border-collapse:collapse;width:100%;font-size:20px}#rt td,#rt th{border:1px solid #b9c8d5;padding:11px 14px;text-align:left}#rt th{background:#dfe9f1;color:#21486b;font-weight:normal}
+/* 任务栏 */
+#task{position:absolute;bottom:0;left:0;right:0;height:42px;background:linear-gradient(#3168d5 0,#4993e6 5%,#245edb 12%,#245edb 85%,#1941a5);display:flex;align-items:center;color:#fff;font-size:17px;z-index:900}
+#start{height:42px;padding:0 30px 0 18px;margin-right:12px;font:italic bold 23px/40px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;border-radius:0 14px 14px 0;background:linear-gradient(#5eac56,#3c873c 12%,#3c873c 80%,#2d642d);text-shadow:1px 1px 2px #0008}
+.tk{width:172px;height:33px;line-height:32px;padding:0 12px;margin-right:4px;border-radius:3px;background:linear-gradient(#5f9bf5,#3c81f0 15%,#3a7bea);overflow:hidden;white-space:nowrap}.tk.on{background:#1e52b7;box-shadow:inset 1px 1px 3px #0007}.tk.fl{background:linear-gradient(#ffc27a,#f08a1c)}
+#tray{position:absolute;right:0;top:0;bottom:0;padding:0 18px;line-height:42px;background:linear-gradient(#0c59b9,#139ee9 6%,#18b5f2 12%,#139beb 85%,#0d6bb8);border-left:1px solid #092e51;display:flex;gap:12px;align-items:center}#tray svg{width:20px;height:20px}
+#toast{position:absolute;right:12px;bottom:46px;width:262px;height:160px;z-index:890;background:linear-gradient(#fdfeff,#cfe3f8);border:1px solid #5b8fc9;border-radius:5px 5px 0 0;box-shadow:0 0 12px #0006;overflow:hidden}#toast .h{background:linear-gradient(#5fa6ee,#2f78cf);color:#fff;font-size:15px;padding:3px 10px}#toast .b{display:flex;gap:12px;padding:20px 14px;align-items:center;font-size:20px}#toast .av{margin:0;width:62px;height:62px}
+#mouse{position:absolute;width:20px;height:30px;z-index:999;shape-rendering:crispEdges}
+#dimm{position:absolute;inset:0;background:#000;pointer-events:none}
+#sub{position:absolute;bottom:60px;width:100%;text-align:center}#sub span{display:inline-block;background:#000000b8;color:#fff;font:40px/1.5 "Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;padding:6px 26px;border-radius:6px}
+#crt{position:absolute;inset:0;background:#000;display:none}#crt div{position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 50px 10px #cfe4ff}
+#black{position:absolute;inset:0;background:#000;color:#e9e7e2;display:none;align-items:center;justify-content:center;font:50px/1.8 "Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;letter-spacing:2px}
 </style>
-<div id="cam">
-<svg id="bg" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs>
-<linearGradient id="s" x2="0" y2="1"><stop stop-color="#2f6fd0"/><stop offset=".7" stop-color="#a9d0f5"/></linearGradient>
-<linearGradient id="g" x2="0" y2="1"><stop stop-color="#86b83c"/><stop offset="1" stop-color="#3b7a1c"/></linearGradient>
-<filter id="f"><feGaussianBlur stdDeviation="22"/></filter></defs>
-<rect width="1920" height="1080" fill="url(#s)"/>
-<g fill="#fff" opacity=".8" filter="url(#f)"><ellipse cx="380" cy="180" rx="230" ry="46"/><ellipse cx="520" cy="140" rx="130" ry="50"/><ellipse cx="1330" cy="250" rx="280" ry="50"/><ellipse cx="1480" cy="200" rx="150" ry="60"/><ellipse cx="960" cy="420" rx="260" ry="30"/></g>
-<path d="M0 640Q500 540 1050 690T1920 640V1080H0Z" fill="#6fa52f"/><path d="M0 760Q700 560 1920 830V1080H0Z" fill="url(#g)"/></svg>
-<div class="win" id="ai"><div id="aihead"><span class="star">✺</span> AI 助手</div><div class="log" id="ailog"></div><div id="aibox"></div></div>
-<div class="win" id="chat"><div id="chathead">与 <em id="nm" style="font-style:normal"></em> 交谈中<span>×</span></div><div class="log" id="chatlog"></div><div id="bar">A☺✂♪</div><div id="chatbox"></div><div id="btns"><b>关闭(C)</b><b>发送(S)</b></div></div>
-<div id="task"><b>开始</b><i>AI 助手</i><i id="tchat">与 . 交谈中</i><div id="clock"></div></div>
-<svg id="mouse" viewBox="0 0 26 36"><path d="M2 2V28L8 22L13 33L17 31L12 20H21Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>
-</div><div id="sub"></div><div id="black"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="p" viewBox="0 0 40 40"><rect width="40" height="40" fill="#cfe0ee"/><circle cx="20" cy="15" r="8" fill="#8fadc6"/><path d="M4 40Q5 25 20 25T36 40Z" fill="#8fadc6"/></symbol>
+<symbol id="g" viewBox="0 0 40 40"><rect width="40" height="40" fill="#f6dfe3"/><path d="M9 34Q6 6 20 6T31 34Z" fill="#4b3432"/><ellipse cx="20" cy="18" rx="7.5" ry="9" fill="#f5d5bf"/><path d="M12 15Q17 8 28 14L28 10Q20 3 12 10Z" fill="#4b3432"/><path d="M5 40Q7 28 20 28T35 40Z" fill="#d9808f"/><path d="M25 7l6-3v7zM25 7l-5-4v7z" fill="#d11f2a"/></symbol>
+</defs></svg>
+<div id="cam"><img id="wall">
+<div class="ico" style="top:24px"><svg viewBox="0 0 46 46"><rect x="4" y="6" width="38" height="27" rx="3" fill="#d9dde2" stroke="#666"/><rect x="8" y="10" width="30" height="19" fill="#3a7bd5"/><path d="M16 33h14l3 7H13z" fill="#b9bec5"/></svg>我的电脑</div>
+<div class="ico" style="top:134px"><svg viewBox="0 0 46 46"><path d="M3 11h15l4 5h21v24H3z" fill="#e9b949"/><path d="M3 40l6-19h36l-5 19z" fill="#ffdc7c"/></svg>姐姐的照片</div>
+<div class="ico" style="top:244px"><svg viewBox="0 0 46 46"><path d="M9 3h20l9 9v31H9z" fill="#fff" stroke="#888"/><path d="M14 17h19M14 23h19M14 29h13" stroke="#6b8fc0" stroke-width="2"/></svg>寻人启事.doc</div>
+<div class="ico" style="top:354px"><svg viewBox="0 0 46 46"><path d="M12 14h22l-3 28H15z" fill="#e8eef3" stroke="#8b9aa6"/><path d="M9 11h28M19 8h8" stroke="#8b9aa6" stroke-width="3"/></svg>回收站</div>
+<div class="win" id="bbs"><div class="tt"><span>寻人 - 市民论坛 - 浏览器</span><i class="a"></i><i class="b"></i><i class="x"></i></div><div id="bar1"><b style="left:14px">←</b><b style="left:58px;opacity:.5">→</b><div id="rf">↻ 刷新</div></div><div id="adr">地址<div>http://bbs.shimin.local/thread-20817-1.html</div></div><div class="log" id="page"><div id="pg"></div><div class="sb"><u id="sbu"></u></div></div><div class="st" id="bst">完成</div></div>
+<div class="win" id="router"><div class="tt"><span>路由器管理 - 浏览器</span><i class="a"></i><i class="b"></i><i class="x"></i></div><div id="adr">地址<div>http://192.168.1.1/clients.htm</div></div><div class="log"><div id="rt"></div></div><div class="st">完成</div></div>
+<div class="win" id="ai"><div id="aih"><span class="star">✻</span>&nbsp; AI 助手</div><div class="log" id="ailog"></div><div class="in" id="aibox"></div></div>
+<div class="win" id="chat"><div class="tt"><span id="ct"></span><i class="a"></i><i class="b"></i><i class="x"></i></div><div class="who"><div class="av"><svg><use href="#g"/></svg></div><div id="cw"></div></div><div class="log" id="chatlog"></div>
+<div id="tb"><b style="font:bold 21px serif;color:#2b5fa8">A</b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd34d" stroke="#b98a10"/><circle cx="8.5" cy="10" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/><path d="M7 14.500Q12 19 17 14.500" fill="none" stroke="#000" stroke-width="1.500"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" fill="#fff" stroke="#4a7ab5" stroke-width="2"/><path d="M4 18l5-7 4 4 3-4 4 7z" fill="#5aa35a"/></svg><svg viewBox="0 0 24 24"><rect x="1" y="6" width="15" height="12" rx="2" fill="#4a7ab5"/><path d="M17 11l6-4v10l-6-4z" fill="#4a7ab5"/></svg><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3z" fill="#f0c052" stroke="#a67c1a"/></svg></div>
+<div class="in" id="chatbox"></div><div id="btns"><div class="btn">关闭(C)</div><div class="btn" id="snd">发送(S)</div></div><div id="inv"></div></div>
+<div class="win" id="photo"><div class="tt"><span id="pt"></span><i class="a"></i><i class="b"></i><i class="x"></i></div><div id="pv"><img id="pi"><div id="info"></div></div><div class="pb"><span>◀</span><span>▶</span><span>＋</span><span>－</span><span>↻</span><span>✕</span></div></div>
+<div class="win" id="cam1"><div class="tt"><span id="vt"></span><i class="a"></i><i class="b"></i><i class="x"></i></div><canvas id="cv" width="320" height="240"></canvas><div id="cs"></div></div>
+<div id="toast"></div>
+<div id="task"><div id="start">开始</div><div id="tks" style="display:flex"></div><div id="tray"><svg viewBox="0 0 24 24"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#fff"/><path d="M17 8q3 4 0 8" stroke="#fff" fill="none" stroke-width="2"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="5" width="12" height="9" fill="#cfe4ff"/><rect x="10" y="10" width="12" height="9" fill="#cfe4ff" stroke="#1466b0"/></svg><span id="clock"></span></div></div>
+<svg id="mouse" viewBox="0 0 12 19"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-5v2h1v2h1v2h-1v1h-2v-1h-1v-2h-1v-2h-1v1h-1v1h-1v1h-1z" fill="#000"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v2h1v2h1v2h-1v1h-1v-2h-1v-2h-1v-1h-1v1h-1v1h-1z" fill="#fff"/></svg>
+</div><div id="dimm"></div><div id="sub"></div><div id="crt"><div></div></div><div id="black"></div>
 <script>
-const $=i=>document.getElementById(i), esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x), mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-// 镜头：[中心x, 中心y, 放大倍数]
-const CAM={'全景':[960,540,1],'聊天':[1280,495,1.5],'AI':[640,495,1.5]};
-// **粗体** 逐字显示
-function rich(s,n){let b=false,o='';for(const p of s.split('**')){const c=[...p].slice(0,Math.max(0,n));n-=[...p].length;const h=esc(c.join(''));o+=b&&h?`<b>${h}</b>`:h;b=!b}return o}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),br=s=>esc(s).replace(/\//g,'<br>');
+const mj=x=>x<=0?0:x>=1?1:x*x*x*(10-15*x+6*x*x),io=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-(2-2*x)**3/2,lerp=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const CAM={all:[960,540,1],bbs:[600,410,1.6],chat:[1370,495,1.5],ai:[530,495,1.5],photo:[910,510,1.3],cam:[980,455,1.65],router:[850,440,1.5],bbs2:[600,650,1.6],corner:[1500,800,1.7]};
+for(const k in CAM){const c=CAM[k],w=960/c[2],h=540/c[2];c[0]=Math.min(1920-w,Math.max(w,c[0]));c[1]=Math.min(1080-h,Math.max(h,c[1]))}
+const TITLE={bbs:'寻人 - 市民论坛',ai:'AI 助手',chat:'',photo:'图片查看',cam:'视频通话',router:'路由器管理'},EL={cam:'cam1'};
+const memo={},put=(id,h)=>{if(memo[id]!==h){memo[id]=h;$(id).innerHTML=h;return true}},css=(id,k,v)=>{const m=id+'.'+k;if(memo[m]!==v){memo[m]=v;$(id).style[k]=v}};
+function rich(s,n){let b=false,o='';for(const p of s.split('**')){const a=[...p],h=esc(a.slice(0,Math.max(0,n)).join(''));n-=a.length;o+=b&&h?`<b>${h}</b>`:h;b=!b}return o}
+// 电压不稳：几次深浅不一的闪
+function flick(x){const p=[[0,.7],[.05,.1],[.12,.85],[.17,.35],[.26,.0],[.55,.9],[.63,.2],[.68,.97],[.98,.55],[1.05,.05],[1.3,0]];let v=0;for(const[a,b]of p)if(x>=a)v=b;return v}
+const img={};window.load=async m=>{for(const k in m){img[k]=new Image();img[k].src=m[k];await img[k].decode()}$('wall').src=m.wallpaper;$('pi').src=m.clip;await $('wall').decode();await $('pi').decode();await document.fonts.ready};
+const cv=$('cv').getContext('2d',{willReadFrequently:true});
+// 老摄像头：低帧率、噪点、压缩方块、自动曝光慢半拍
+function webcam(t,o,door,drop,dark){
+  const f=Math.floor(t*9),key=[f,o,door,drop].join();if(memo.cv===key)return key;memo.cv=key;
+  let s=f*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  if(drop){cv.fillStyle='#05070a';cv.fillRect(0,0,320,240);cv.fillStyle='#8a929b';cv.font='15px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';cv.textAlign='center';cv.fillText('对方已断开视频',160,124);return key}
+  if(t-o<1.5){cv.fillStyle='#05070a';cv.fillRect(0,0,320,240);cv.fillStyle='#8a929b';cv.font='15px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';cv.textAlign='center';cv.fillText('正在连接对方摄像头'+'.'.repeat(1+f%3),160,124);return key}
+  const j=Math.sin(t*1.7)*.8;cv.filter='blur(.7px)';cv.drawImage(door?img.room2:img.room1,-4+j,-3,328,246);cv.filter='none';
+  const d=cv.getImageData(0,0,320,240),a=d.data,g=(1.75+.06*Math.sin(t*3.1))*(1-dark*.93),bl=new Float32Array(1200);for(let i=0;i<1200;i++)bl[i]=(r()-.5)*(r()<.12?13:4);
+  for(let y=0;y<240;y++){const ln=(r()-.5)*2.5;for(let x=0;x<320;x++){const i=(y*320+x)*4,n=(r()+r()-1)*20+bl[(y>>3)*40+(x>>3)]+ln,l=(a[i]+a[i+1]+a[i+2])/3;a[i]=(a[i]*.75+l*.25)*g+n+5;a[i+1]=(a[i+1]*.78+l*.22)*g*1.03+n*.8+7;a[i+2]=(a[i+2]*.7+l*.3)*g*1.05+n+9}}
+  cv.putImageData(d,0,0);cv.fillStyle='#e8ece0cc';cv.font='10px monospace';cv.textAlign='left';cv.fillText('320x240  '+(8+f%3)+'fps',6,234);return key}
 let last='';
-// 画面只由时间 t 决定；和上一帧一样就返回 false，外面直接复用上一帧
+// 画面只由时间 t 决定；和上一帧一样就返回 false，外面直接复用
 window.draw=(tl,t)=>{
-  let cam=CAM['全景'],mouse=[960,900],clock=[0,21*3600],chat='',ai='',sub='',black='',closed=false,name='.',shake=0,box={chat:null,ai:null},thinking=false;
-  for(const o of tl.ops){ if(o.t>t) break;
-    const on=t<o.end;
-    if(o.type==='cam')cam=mix(cam,CAM[o.to],ease((t-o.t)/o.d));
-    else if(o.type==='mouse')mouse=mix(mouse,o.to,ease((t-o.t)/.32));
-    else if(o.type==='clock')clock=[o.t,o.s];
-    else if(o.type==='chat')chat+=`<div class="n ${o.who==='我'?'me':''}">${o.who==='我'?'我':esc(name)} ${o.time}</div><div class="m">${esc(o.text)}</div>`;
-    else if(o.type==='aiuser')ai+=`<div class="u">${esc(o.text)}</div>`;
-    else if(o.type==='think'){if(on)thinking=true}
-    else if(o.type==='ai'){const n=[...o.text.replace(/\*\*/g,'')].length;ai+=`<p>${rich(o.text,on?Math.floor((t-o.t)/(o.end-o.t)*n):n)}</p>`}
-    else if(o.type==='tool')ai+=`<div class="tool ${o.calm?'calm':''}"><b>${esc(o.title)}</b><i>✓</i><br>${esc(o.cmd)}<br>${esc(o.res)}</div>`;
-    else if(o.type==='name')name=o.text;
-    else if(o.type==='sys')chat+=`<div class="sys">${esc(o.text)}</div>`;
-    else if(o.type==='shake'){if(on)shake=Math.round(12*Math.sin((t-o.t)*60))}
-    else if(o.type==='acro')ai+='<div class="acro">'+o.lines.map((l,i)=>{const c=[...l],hot=t>=o.hot+i*.5;return t<o.t+i*.35?'':`<div><b class="${hot?'hot':''}">${esc(c[0])}</b><span class="${t>=o.hot?'fade':''}">${esc(c.slice(1).join(''))}</span></div>`}).join('')+'</div>';
-    else if(o.type==='close')closed=true;
-    else if(o.type==='sub'){if(on)sub=`<span>${esc(o.text)}</span>`}
-    else if(o.type==='black'){if(on||o===tl.ops[tl.ops.length-1])black=esc(o.text)}
-    else if(o.type==='type'&&on){let s={text:''};for(const q of o.steps)if(q.t<=t)s=q;box[o.box]=s}
-  }
-  if(thinking)ai+=`<p class="dim"><span class="star">✺</span> 正在思考${'·'.repeat(1+Math.floor(t*3)%3)}</p>`;
-  const blink=Math.floor(t*2)%2?'<span class="c" style="opacity:0"></span>':'<span class="c"></span>';
-  const inp=(s,hint)=>s?esc(s.text)+'<span class="c cur"></span>'+(s.py?`<div class="ime">${s.py}<div>1.${s.cand}</div></div>`:''):blink+(hint?`<span class="dim">${hint}</span>`:'');
-  const cb=inp(box.chat),ab=inp(box.ai,'回复…')+`<div id="aisend" style="${box.ai&&box.ai.text?'background:#d97757':''}">↑</div>`;
-  const sec=Math.floor(clock[1]+t-clock[0])%86400,ck=[sec/3600,sec/60%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
-  const key=JSON.stringify([cam,mouse,chat,ai,sub,black,closed,cb,ab,ck,name,shake]);
-  if(key===last)return false; last=key;
-  $('cam').style.transform=`translate(${960-cam[0]*cam[2]}px,${540-cam[1]*cam[2]}px) scale(${cam[2]})`;
-  $('mouse').style.left=mouse[0]+'px';$('mouse').style.top=mouse[1]+'px';
-  $('chatlog').innerHTML=chat;$('ailog').innerHTML=ai;$('chatbox').innerHTML=cb;$('aibox').innerHTML=ab;$('clock').textContent=ck;
-  for(const i of['chatlog','ailog'])$(i).scrollTop=1e6;
-  for(const m of document.querySelectorAll('.ime')){const c=m.parentNode.querySelector('.cur');m.style.left=Math.min(c.offsetLeft+8,m.parentNode.clientWidth-m.offsetWidth-8)+'px';m.style.top=c.offsetTop+30+'px'}
-  $('chat').style.display=$('tchat').style.display=closed?'none':'';
-  $('nm').textContent=name;$('tchat').textContent=`与 ${name} 交谈中`;$('chat').style.transform=`translate(${shake}px,${-shake/2}px)`;
-  $('sub').innerHTML=sub;$('black').style.display=black?'flex':'none';$('black').textContent=black;
-  return true;
+  let cam=CAM.all,mouse=[1000,620],ck=[0,21*3600],name='.',z=[],chat=[],ai='',sub='',black='',box={},thinking=0,typing=0,dn='',post=null,reps=[],scr=0,re=0,toast=null,inv=0,load=-1,info=null,call=-1,door=0,drop=0,dim=0,shake=0,acro=null,dev=null,off=-1,pic='';
+  for(const o of tl.ops){if(o.t>t)break;const on=t<o.end,x=t-o.t;switch(o.type){
+    case'cam':cam=lerp(cam,CAM[o.to],io(x/o.d));break;
+    case'mouse':{const k=mj(x/o.d),ov=x>o.d?0:Math.sin(Math.PI*Math.min(1,x/o.d))**2,dx=o.to[0]-o.from[0],dy=o.to[1]-o.from[1];mouse=[o.from[0]+dx*k-dy*o.bend*ov,o.from[1]+dy*k+dx*o.bend*ov];break}
+    case'click':if(x<.11)dn=o.btn;break;
+    case'clock':ck=[o.t,o.s];break;case'name':name=o.text;break;
+    case'raise':{const w=z.find(w=>w.id===o.id)||{id:o.id,t:o.t};z=z.filter(w=>w.id!==o.id);z.push(w);break}
+    case'close':z=z.filter(w=>w.id!==o.id);break;
+    case'post':post=o;break;case'reply':reps.push(o);break;case'reload':if(on)re=1;break;case'scroll':scr+=o.by*(1-Math.pow(1-Math.min(1,Math.floor(x/.09)/9),2));break;
+    case'toast':if(on)toast=x;break;case'typing':if(on)typing=1;break;
+    case'chat':case'sys':case'pic':chat.push(o);if(o.type==='pic')pic=o.text;break;
+    case'type':if(on){let s={text:''};for(const q of o.steps)if(q.t<=t)s=q;box[o.box]={...s,b:t-(s.t||o.t)}}break;
+    case'aiuser':ai+=`<div class="u">${esc(o.text)}</div>`;break;case'think':if(on)thinking=1+x;break;
+    case'ai':{let n=0;for(const[a,c]of o.ch)if(a<=t)n=c;ai+=`<p>${rich(o.text,n)}</p>`;break}
+    case'tool':ai+=`<div class="tool ${o.calm?'calm':''}"><b>${esc(o.title)}</b><i>✓</i><br>${esc(o.cmd)}<br>${esc(o.res)}</div>`;break;
+    case'shake':if(on)shake=Math.round(9*Math.sin(Math.floor(x*30)*2.1));break;
+    case'acro':if(on)acro=o;break;case'load':load=x;break;case'info':info=[x,o.rows];break;case'invite':if(on)inv=1;break;
+    case'call':call=o.t;break;case'flicker':if(on)dim=flick(x);break;case'door':door=1;break;case'drop':drop=1;break;
+    case'devices':dev=o.rows;break;case'off':off=x;break;
+    case'sub':if(on)sub=`<span style="opacity:${Math.round(Math.min(1,x/.18,(o.end-t)/.18)*10)/10}">${esc(o.text)}</span>`;break;
+    case'black':if(on||o===tl.ops[tl.ops.length-1])black=[esc(o.text),Math.round(Math.min(1,x/.5,on?(o.end-t)/.35:1)*20)/20];break}}
+  const top=z.length?z[z.length-1].id:'';
+  for(const id of Object.keys(TITLE)){const i=z.findIndex(w=>w.id===id),e=EL[id]||id;css(e,'display',i<0?'none':'flex');if(i<0)continue;css(e,'zIndex',String(10+i));const k=Math.min(1,(t-z[i].t)/.13);css(e,'opacity',String(k));css(e,'transform',id==='chat'&&shake?`translate(${shake}px,${-shake*.6}px)`:k<1?`scale(${.94+.06*k})`:'none');const c='win'+(id===top?'':' off');if(memo[e+'c']!==c){memo[e+'c']=c;$(e).className=c}}
+  const T={...TITLE,chat:`与 ${name} 聊天中`};put('tks',z.slice().sort((a,b)=>a.t-b.t).map(w=>`<div class="tk ${w.id===top?'on':''}">${esc(T[w.id])}</div>`).join(''));
+  // 论坛
+  const A=g=>`<div class="av"><svg><use href="#${g}"/></svg></div>`;
+  if(post){put('pg',re?'':`<div class="hd">市民论坛<small>有事大家帮</small></div><div class="nav">首页 › 生活求助 › 寻人寻物</div><div class="ti"><small>查看 ${1386+reps.length} | 回复 ${41+reps.length}</small>${esc(post.title)}</div><div class="fl"><div class="l">${A('p')}${esc(post.who)}<small>楼主</small></div><div class="r"><em>发表于 2005-7-21 08:14</em>${br(post.body)}</div></div><div class="fl"><div class="l">${A('p')}${esc(post.who)}<small>42 楼</small></div><div class="r"><em>发表于 2008-7-19 23:08</em>顶。三年了，还在找。</div></div>`+reps.map((r,i)=>`<div class="fl" style="border-color:#d99"><div class="l">${A('p')}${esc(r.who)}<small>${43+i} 楼</small></div><div class="r"><em>发表于 2008-7-19 ${r.time}</em>${br(r.body)}</div></div>`).join(''));put('bst',re?'正在打开网页…':'完成');
+    const H=$('pg').offsetHeight,V=$('page').clientHeight,s=re?0:Math.max(0,Math.min(H-V+0,scr+(reps.length?1e4:0)));css('pg','top',-s+'px');if(H){css('sbu','top',s/H*V+'px');css('sbu','height',Math.min(V,V*V/H)+'px')}}
+  css('rf','borderColor',dn==='refresh'?'#9c9a86':'transparent');css('rf','background',dn==='refresh'?'#dcd8c6':'none');
+  // 聊天
+  put('ct',`与 ${esc(name)} 聊天中`);put('cw',`${esc(name)}<small>${typing?'正在输入…':'在线'}</small>`);
+  let k=-1;const L=chat.map(o=>{const tm=`<div class="n ${o.who==='我'?'me':''}">${o.who==='我'?'我':esc(name)}　${o.time}</div>`;
+    const x=acro?t-acro.t:0,g=acro?Math.min(1,x/.7)*Math.min(1,(acro.end-t)/.4):0,f=1-io(Math.max(0,g)),sh=(h,s)=>acro?`<div style="opacity:${f.toFixed(2)};max-height:${(f*s).toFixed(0)}px;overflow:hidden">${h}</div>`:h;
+    if(o.type==='sys')return sh(`<div class="sys">${esc(o.text)}</div>`,40);if(o.type==='pic')return sh(tm+`<div class="m"><img src="${img.clip.src}"></div>`,200);
+    if(o.who==='我')return sh(tm+`<div class="m">${esc(o.text)}</div>`,90);
+    if(++k>=(acro?acro.n:0))return sh(tm+`<div class="m">${esc(o.text)}</div>`,90);
+    const c=[...o.text],y=t-acro.hot-k*.55,p=y>0?Math.min(1,y/.12):0,s=1+p*(.55+.35*Math.max(0,1-y/.35));
+    return sh(tm,40)+`<div class="m" style="padding-bottom:${9+(1-f)*17}px;font-size:${21+(1-f)*4}px"><span class="k" style="${p?`color:#d0140c;font-weight:bold;transform:scale(${s.toFixed(3)});margin-right:${(p*10).toFixed(1)}px`:''}">${esc(c[0])}</span><span style="opacity:${(1-(1-f)*.68).toFixed(2)}">${esc(c.slice(1).join(''))}</span></div>`}).join('');
+  put('chatlog',L+'<div class="sb"></div>'.repeat(0));$('chatlog').scrollTop=1e6;
+  const inp=(id,hint)=>{const s=box[id],act=top===id&&off<0;if(!s)return`<span class="c ${act&&t*1.88%2<1?'':'h'}"></span>`+(hint?`<span class="dim">${hint}</span>`:'');return esc(s.text)+`<span class="c cur ${act&&(s.b<.5||s.b*1.88%2<1)?'':'h'}"></span>`+(s.py?`<div class="ime"><p>${esc(s.py)}</p><div>${s.cand.map((c,i)=>`<span>${i+1}.${c}</span>`).join('')}</div></div>`:'')};
+  put('chatbox',inp('chat'));put('aibox',inp('ai','回复…')+`<div id="aisend" style="${box.ai&&box.ai.text?`background:${dn==='aisend'?'#b95c3e':'#d97757'}`:''}">↑</div>`);
+  for(const m of document.querySelectorAll('.ime')){const c=m.parentNode.querySelector('.cur');m.style.left=Math.min(c.offsetLeft+4,m.parentNode.clientWidth-m.offsetWidth-8)+'px';m.style.top=c.offsetTop+31+'px'}
+  const sc='btn'+(dn==='chatsend'?' dn':'');if(memo.sc!==sc){memo.sc=sc;$('snd').className=sc}
+  put('inv',inv?`<b>${esc(name)}</b> 邀请你视频聊天<div class="btn ${dn==='accept'?'dn':''}" style="left:44px">接受</div><div class="btn" style="right:44px">拒绝</div>`:'');css('inv','display',inv?'block':'none');
+  // AI
+  if(thinking)ai+=`<p class="dim"><span class="star" style="transform:rotate(${Math.floor(thinking*12)*30}deg)">✻</span> 思考中…</p>`;put('ailog',ai);$('ailog').scrollTop=1e6;
+  // 看图：老电脑，从上往下一截一截出来
+  if(load>=0){put('pt',`${esc(pic)} - 图片查看`);css('pi','clipPath',`inset(0 0 ${Math.max(0,100-Math.floor(load/.09)*14)}% 0)`)}
+  put('info',info?`<div class="tt"><span>图片属性</span><i class="x"></i></div><table>${info[1].map(r=>{const i=r.search(/[:：]/);return`<tr><td>${esc(r.slice(0,i))}</td><td>${esc(r.slice(i+1))}</td></tr>`}).join('')}</table>`:'');css('info','display',info?'block':'none');
+  let wk='';if(call>=0){put('vt',`与 ${esc(name)} 视频通话`);wk=webcam(t,call,door,drop,dim);const s=Math.max(0,Math.floor(t-call-1.5));put('cs',`<span>${drop?'通话已结束':t-call<1.5?'连接中':'通话中'}</span><span>00:${String(drop?0:s).padStart(2,'0')}</span>`)}
+  if(dev)put('rt',`<div class="s"><div>运行状态</div><div>网络参数</div><div class="on">客户端列表</div><div>无线设置</div><div>系统工具</div></div><div class="g"><h3>客户端列表</h3><table><tr><th>序号</th><th>客户端名</th><th>IP 地址</th><th>说明</th></tr>${dev.map((r,i)=>`<tr><td>${i+1}</td>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`);
+  put('toast',toast===null?'':`<div class="h">好友上线提醒</div><div class="b"><div class="av"><svg><use href="#g"/></svg></div><div><b>${esc(name)}</b><br>上线了</div></div>`);css('toast','display',toast===null?'none':'block');css('toast','transform',`translateY(${toast===null?0:Math.round(Math.max(0,1-toast/.45)*168)}px)`);css('toast','bottom','42px');
+  const sec=Math.floor(ck[1]+t-ck[0])%86400;put('clock',Math.floor(sec/3600)+':'+String(Math.floor(sec/60%60)).padStart(2,'0'));
+  css('cam','transform',`translate(${(960-cam[0]*cam[2]).toFixed(2)}px,${(540-cam[1]*cam[2]).toFixed(2)}px) scale(${cam[2].toFixed(4)})`);css('mouse','left',mouse[0].toFixed(1)+'px');css('mouse','top',mouse[1].toFixed(1)+'px');
+  css('dimm','opacity',String(dim*.62));put('sub',sub);
+  css('crt','display',off<0?'none':'block');if(off>=0){const a=Math.min(1,off/.09),b=Math.min(1,Math.max(0,(off-.09)/.16)),g=off>.5?0:1-Math.max(0,(off-.3)/.2);$('crt').firstChild.style.cssText=`width:${1920*(1-b)+6*b}px;height:${Math.max(4,1080*(1-a)**2)}px;opacity:${g}`}
+  css('black','display',black?'flex':'none');if(black){put('black',`<span style="opacity:${black[1]}">${black[0]}</span>`)}
+  const key=JSON.stringify([memo,wk,off>=0&&off<.6?off:0]);if(key===last)return false;last=key;return true;
 };
 </script></html>
