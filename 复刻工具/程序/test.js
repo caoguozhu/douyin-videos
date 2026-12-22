@@ -50,6 +50,12 @@ assert.throws(() => 编译('[换人] 甲 | 猫'), /头像只能是/);
 { // 剧本里用到的照片都要在素材里
   const 图 = path.join(__dirname, '..', '素材', '图片'); for (const f of fs.readdirSync(d).filter(f => f.endsWith('.txt'))) for (const o of 编译(解码(fs.readFileSync(path.join(d, f)))).ops) if (o.img) assert(fs.existsSync(path.join(图, o.img + '.jpg')), '缺照片：' + o.img);
 }
+{ // 老桌面风格：案情时间不能自相矛盾，照片都在，写错会报第几行
+  const tl = 编译(解码(fs.readFileSync(path.join(d, '别打那个电话.txt')))), 旧 = tl.ops.find(o => o.type === 'old'), 数 = tl.ops.find(o => o.type === 'count'); assert.strictEqual(tl.style, '老桌面');
+  const 尾 = 旧.s + tl.total - 旧.t; assert(旧.s > 21 * 3600 + 8 * 60, '要在 21:08 偷拍之后'); assert(尾 < 数.to, '倒计时不能在片子里走完');
+  for (const o of tl.ops) if (o.img) assert(fs.existsSync(path.join(__dirname, '..', '素材', '图片', o.img + '.jpg')), '缺照片：' + o.img);
+  assert.throws(() => 编译('[风格] 老桌面\n[瞎写] x'), /第 2 行/); assert.throws(() => 编译('[风格] 老桌面\n[对方] 在'), /上线/); assert.throws(() => 编译('[风格] 老桌面\n[关] 图'), /没有打开/);
+}
 assert.strictEqual(解析('\n# 备注\n【我】 好')[0].arg, '好');
 assert.strictEqual(解码(Buffer.from([0xc4, 0xe3])), '你');
 assert.strictEqual(解码(Buffer.from('\uFEFF你')), '你');

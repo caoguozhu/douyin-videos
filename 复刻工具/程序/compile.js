@@ -95,6 +95,7 @@ function 打字(text, t, rnd, 快 = 1) {
 
 const 旁长 = s => s.length * 0.7;
 function 编译(text) {
+  if (/^\s*[\[【]风格[\]】]\s*老桌面\s*$/m.test(text)) return require('./老桌面编译')(text, { 打字, 随机 });
   const ops = [], rnd = 随机(2008); let t = 0.3, 钟 = { t: 0, s: 21 * 3600 }, 关了 = false, 草稿 = null, 手 = [1000, 620], 前台 = '', 上 = '', 相机有 = false, 照片有 = false, 断了 = false, 我名 = '林建平', 分析前 = '', 对方数 = 0, 验 = null, 录 = false, 点 = 旧点, 找 = null, 草AI = null, 底 = null, 回 = 0; const 晚 = [];
   const add = (type, o = {}) => { const x = { type, t, ...o }; ops.push(x); return x; };
   const 时分秒 = () => { const s = Math.floor(钟.s + t - 钟.t) % 86400; return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };

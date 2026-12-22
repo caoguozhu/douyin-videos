@@ -23,6 +23,11 @@ function 合成(tl) {
   // 窗外很远的虫鸣，压得很低；断电后屋里安静了才听得清
   for (let t0 = 0.5; t0 < tl.total; t0 += 0.9 + rnd() * 0.8) { const f = 4300 + rnd() * 120, g = 0.0035 * (0.6 + rnd() * 0.6) * (t0 > 断 + 0.8 ? 2 : 1); for (let c = 0; c < 9; c++) { const s = Math.floor((t0 + c * 0.034) * R); for (let i = 0; i < 0.02 * R && s + i < N; i++) { const v = g * Math.sin(Math.PI * i / (0.02 * R)) ** 2 * Math.sin(2 * Math.PI * f * i / R); L[s + i] += v * 0.5; Q[s + i] += v; S[s + i] += v * 0.6; } } }
   for (const o of tl.ops) switch (o.type) {
+    case 'phone': { // 拨号音（真实电话的双音频频率）和回铃音
+      const 表 = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], 0: [941, 1336] };
+      const 音 = (t0, d, fs, g) => { const s = Math.floor(t0 * R), n = Math.floor(d * R); for (let i = 0; i < n && s + i < N; i++) { const e = Math.min(1, i / 200, (n - i) / 200), v = g * e * fs.reduce((a, f) => a + Math.sin(2 * Math.PI * f * i / R), 0); L[s + i] += v; Q[s + i] += v; S[s + i] += v * 0.2; } };
+      [...o.num].forEach((c, i) => 音(o.t + i * 0.17, 0.1, 表[c], 0.035)); for (let k = 0; k < 2; k++) 音(o.t + 0.6 + o.num.length * 0.17 + k * 4, 1, [450], 0.05); break;
+    }
     case 'type': o.keys.forEach(([t, k]) => 键(t, k === 's' ? 0.17 : 0.12)); break;
     case 'key': 键(o.t, 0.2); break;
     case 'click': 放('click', o.t - 0.01, 0.2, 0.2, 1, 0.2); break;
@@ -56,7 +61,7 @@ function 合成(tl) {
   const a = 混(0), c = 混(23), b = Buffer.alloc(44 + N * 4);
   b.write('RIFF', 0); b.writeUInt32LE(36 + N * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22);
   b.writeUInt32LE(R, 24); b.writeUInt32LE(R * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(N * 4, 40);
-  const 限 = v => Math.tanh(v * 3.4) * 0.9; // 整体响度在这里调
+  const 限 = v => Math.tanh(v * 3.4 * (tl.loud || 1)) * 0.9; // 整体响度在这里调
   for (let i = 0; i < N; i++) { b.writeInt16LE(Math.round(限(L[i] + a[i] * 0.8) * 32767), 44 + i * 4); b.writeInt16LE(Math.round(限(Q[i] + c[i] * 0.8) * 32767), 46 + i * 4); }
   return b;
 }

@@ -36,7 +36,7 @@ async function main() {
     const 页 = await Promise.all(Array.from({ length: 工 }, async () => {
       // 每组两个页面：“桌面”画电脑屏幕里的内容，“摄影机”把它装进屋里的显示器再拍下来
       const 开 = async (文件, width, height) => { const p = await br.newPage({ viewport: { width, height } }); p.on('pageerror', e => console.error('画面出错：' + e.message)); await p.goto(pathToFileURL(path.join(__dirname, 文件)).href); return p; };
-      const 桌面 = await 开('desktop.html', ...(tl.style ? [1920, 1080] : [1280, 960])), 摄影机 = tl.style ? null : await 开('film.html', 1920, 1080);   // 录屏风格直接截桌面，不用摄影机
+      const 桌面 = await 开(tl.style === '老桌面' ? '老桌面.html' : 'desktop.html', ...(tl.style ? [1920, 1080] : [1280, 960])), 摄影机 = tl.style ? null : await 开('film.html', 1920, 1080);   // 录屏风格直接截桌面，不用摄影机
       await 桌面.evaluate(async ([t, m]) => { window.TL = t; await load(m); }, [tl, 图]);
       if (摄影机) await 摄影机.evaluate(([t, r, q]) => init(t, r, q), [tl, 屋, 四角]); return { 桌面, 摄影机, 有: false };
     }));
