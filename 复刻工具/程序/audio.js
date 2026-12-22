@@ -12,9 +12,11 @@ function 合成(tl) {
   const 重音 = t => put(t, 1.8, x => 0.55 * sin(48 + 30 * Math.exp(-x * 12), x) * Math.exp(-x * 2.6));
   for (const o of tl.ops) {
     if (o.type === 'type') o.steps.forEach(s => 咔(s.t, 0.16));
+    if (o.type === 'shake') put(o.t, 0.7, x => 0.3 * Math.sign(sin(95, x)) * (sin(9, x) > 0 ? 1 : 0.2) * (1 - x / 0.7));
+    if (o.type === 'sys') put(o.t, 0.5, x => 0.22 * sin(x < 0.13 ? 660 : 990, x) * Math.exp(-x * 7));
     if (o.type === 'send') 咔(o.t, 0.3);
     if (o.type === 'chat' && o.who === '对方') [[0, 880], [0.12, 1175]].forEach(([d, f]) => put(o.t + d, 0.35, x => 0.2 * sin(f, x) * Math.exp(-x * 11)));
-    if (o.type === 'close' || o.type === 'black') 重音(o.t);
+    if (['close', 'black', 'erase', 'beat'].includes(o.type) || (o.type === 'tool' && !o.calm)) 重音(o.t);
   }
   const b = Buffer.alloc(44 + N * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + N * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
