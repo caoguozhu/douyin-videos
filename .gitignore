@@ -3,3 +3,5 @@ node_modules/
 .env.*
 复刻工具/成片/
 *.tmp
+detail.json
+cookies.json
