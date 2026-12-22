@@ -21,6 +21,7 @@ async function main() {
   }
   const 名 = path.basename(剧本, '.txt') + (段 >= 0 ? `_${起}-${止}` : ''), tl = 编译(解码(fs.readFileSync(剧本)));
   止 = Math.min(止, tl.total);
+  for (const w of tl.late) console.log('提醒：' + w);
   console.log(`剧本：${名}，全长约 ${tl.total.toFixed(1)} 秒，开始生成……`);
   const 出 = path.join(根, '成片'); fs.mkdirSync(出, { recursive: true });
   const wav = path.join(出, 名 + '.声音.tmp'), mp4 = path.join(出, 名 + '.mp4');
@@ -35,9 +36,9 @@ async function main() {
     const 页 = await Promise.all(Array.from({ length: 工 }, async () => {
       // 每组两个页面：“桌面”画电脑屏幕里的内容，“摄影机”把它装进屋里的显示器再拍下来
       const 开 = async (文件, width, height) => { const p = await br.newPage({ viewport: { width, height } }); p.on('pageerror', e => console.error('画面出错：' + e.message)); await p.goto(pathToFileURL(path.join(__dirname, 文件)).href); return p; };
-      const 桌面 = await 开('desktop.html', 1280, 960), 摄影机 = await 开('film.html', 1920, 1080);
+      const 桌面 = await 开('desktop.html', ...(tl.style ? [1920, 1080] : [1280, 960])), 摄影机 = tl.style ? null : await 开('film.html', 1920, 1080);   // 录屏风格直接截桌面，不用摄影机
       await 桌面.evaluate(async ([t, m]) => { window.TL = t; await load(m); }, [tl, 图]);
-      await 摄影机.evaluate(([t, r, q]) => init(t, r, q), [tl, 屋, 四角]); return { 桌面, 摄影机, 有: false };
+      if (摄影机) await 摄影机.evaluate(([t, r, q]) => init(t, r, q), [tl, 屋, 四角]); return { 桌面, 摄影机, 有: false };
     }));
     const ff = spawn(require('@ffmpeg-installer/ffmpeg').path, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-',
       '-ss', String(起), '-f', 'wav', '-i', wav, '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', mp4],
@@ -48,6 +49,7 @@ async function main() {
       const r = [];
       for (let i = a; i < Math.min(尾, a + 块); i++) {
         const t = i / FPS; let 新 = null;
+        if (!p.摄影机) { if (await p.桌面.evaluate(t => draw(TL, t), t) || !p.图) p.图 = await p.桌面.screenshot({ type: 'jpeg', quality: 95 }); r.push(p.图); continue; }
         if (await p.桌面.evaluate(t => draw(TL, t), t) || !p.有) { 新 = 'data:image/jpeg;base64,' + (await p.桌面.screenshot({ type: 'jpeg', quality: 97 })).toString('base64'); p.有 = true; }
         r.push(Buffer.from(await p.摄影机.evaluate(([t, s]) => shot(t, s), [t, 新]), 'base64'));
       }

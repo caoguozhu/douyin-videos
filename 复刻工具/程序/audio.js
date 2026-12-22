@@ -37,8 +37,10 @@ function 合成(tl) {
     case 'tool': if (!o.calm) 放('boom', o.t, 0.4, 0, 0.85, 0.3); break;
     case 'lab': {
       if (o.k === 'vault') for (let i = 0, 上 = -1; i < 620; i++) { const u = i / 620, 页 = Math.floor(u ** 1.7 * 150); if (页 !== 上) { 上 = 页; 键(o.t + 0.7 + u * 6.2, 0.035 + 0.05 * u); } } // 翻页声越来越密
-      const 落 = { vault: 8.3, sigs: 5.5, sun: 6.6, flow: 6.4, photo: 2.6, three: 6, trap: 0.4, tall: 5.2 }[o.k]; if (o.tags) o.tags.forEach((_, i) => 键(o.t + (o.raw ? 2.6 : 0.7) + i * 1.15, 0.22)); 放('boom', o.t + 落, 0.42, 0, 0.9, 0.3); if (o.k === 'sigs') for (let i = 0; i < o.n; i++) 键(o.t + 0.15 + i * 0.045, 0.06); break;
+      const 落 = { vault: 8.3, sigs: 5.5, sun: 6.6, flow: 6.4, photo: 2.6, three: 6, trap: 0.4, tall: 5.2 }[o.k] / (o.rate || 1); if (o.tags) o.tags.forEach((_, i) => 键(o.t + (o.raw ? 2.6 : 0.7) + i * (o.step || 1.15), 0.22)); 放('boom', o.t + 落, 0.42, 0, 0.9, 0.3); if (o.k === 'sigs') for (let i = 0; i < o.n; i++) 键(o.t + 0.15 + i * 0.045, 0.06); break;
     }
+    case 'pop': 放('online', o.t, 0.22, 0.3, 1.1, 0.12); break;
+    case 'mark': o.tags.forEach((_, i) => 键(o.t + 0.4 + i * 1.3, 0.22)); break;
     case 'block': 放('buzz', o.t, 0.5, 0, 1, 0.2); 放('boom', o.t + 0.05, 0.5, 0, 0.8, 0.3); break;
     case 'pass': 放('online', o.at, 0.25, 0, 1.2, 0.12); break;
     case 'page': if (o.k === 'quiz') for (let s = o.t; s < o.end; s += 1) 放('key05', s, 0.05 + 0.10 * (s - o.t) / (o.end - o.t), 0.3, 0.7, 0.3); break;

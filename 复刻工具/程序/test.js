@@ -42,6 +42,11 @@ assert.throws(() => 编译('[换人] 甲 | 猫'), /头像只能是/);
   const o = 编译('[验证页] 问 | 180\n[停] 2\n[填答案] 是 | 5').ops.find(o => o.type === 'page'); assert(o.left === 5 && o.end > o.t && o.ok > o.end);
   assert.throws(() => 编译('[加好友] 1 | 好\n[拦截] 停\n[对方] 在'), /已经关了/); 编译('[加好友] 1 | 好\n[拦截] 停\n[换人] 甲\n[对方] 在');
 }
+{ // 录屏风格：[对齐] 要落在写的秒数上；练习片每一镜和原片相差不超过 6 秒
+  const o = 编译('[风格] 录屏\n[对方] 在吗\n[对齐] 9\n[黑屏] 完'); assert(o.style === '录屏' && Math.abs(o.ops.find(o => o.type === 'black').t - 9) < 0.01);
+  assert.throws(() => 编译('[清空AI框]'), /问AI框/); assert.throws(() => 编译('[标照片] 车主车 | 车牌=x'), /发照片/);
+  const 练 = 编译(解码(fs.readFileSync(path.join(d, '练习_盲区第一幕.txt')))); assert(Math.abs(练.total - 420) < 3); for (const w of 练.late) assert(parseFloat(w.match(/晚了 ([\d.]+)/)[1]) < 6, w);
+}
 { // 剧本里用到的照片都要在素材里
   const 图 = path.join(__dirname, '..', '素材', '图片'); for (const f of fs.readdirSync(d).filter(f => f.endsWith('.txt'))) for (const o of 编译(解码(fs.readFileSync(path.join(d, f)))).ops) if (o.img) assert(fs.existsSync(path.join(图, o.img + '.jpg')), '缺照片：' + o.img);
 }

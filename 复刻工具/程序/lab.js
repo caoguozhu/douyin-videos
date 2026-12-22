@@ -1,9 +1,10 @@
 // AI 的分析窗口：读卷宗、比签名、看影子、追资金。都在一块画布上画，只由时间决定
 const LAB = (() => {
   const W = 1174, H = 636, 纸 = '#e9e2d0', 橙 = '#e08a5f', 红 = '#ff5a48', 灰 = '#8d8577', 白 = '#f3eee2', 绿 = '#7fc08a';
+  let 清 = 0; const F = z => 清 ? `${z >= 32 ? '700 ' : ''}${z >= 32 ? z * .9 : z * .94}px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif` : `${z}px Song${z > 12 ? 16 : 12}`;
   const io = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2, cl = x => Math.max(0, Math.min(1, x)), out = x => 1 - (1 - cl(x)) ** 3;
   const h = (i, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
-  const T = (g, s, x, y, c = 白, z = 16, al = 'left') => { g.font = `${z}px Song${z > 12 ? 16 : 12}`; g.fillStyle = c; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, Math.round(x), Math.round(y)); };
+  const T = (g, s, x, y, c = 白, z = 16, al = 'left') => { g.font = F(z); g.fillStyle = c; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, Math.round(x), Math.round(y)); };
   const 底 = g => { g.globalAlpha = 1; g.fillStyle = '#1b1915'; g.fillRect(0, 0, W, H); g.strokeStyle = '#26231d'; g.lineWidth = 1; g.beginPath(); for (let x = .5; x < W; x += 32) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = .5; y < H; y += 32) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); };
   const 签 = (g, s, x, y, z, 抖) => { // 抖：每次签名自然的差别；null 表示一模一样
     g.save(); g.translate(x, y); if (抖 !== null) { g.rotate((h(抖, 1) - .5) * .16); g.scale(.92 + h(抖, 2) * .18, .9 + h(抖, 3) * .22); }
@@ -27,8 +28,8 @@ const LAB = (() => {
         g.globalAlpha = 现; g.fillStyle = i >= 读 ? '#4a453b' : 坏 ? 红 : 新 ? '#fff3dc' : 完 ? '#6e675a' : '#a59b86'; g.fillRect(X, Y, 13, ch - 4); if (i < 读 && !坏) { g.fillStyle = '#00000038'; for (let k = 2; k < ch - 6; k += 3) g.fillRect(X + 2, Y + k, 5 + h(i, k) * 5, 1); }
         if (坏 && 完) { const p = .5 + .5 * Math.sin(Math.min(毕, 3) * 7); g.globalAlpha = .35 + .4 * p; g.strokeStyle = 红; g.lineWidth = 2; g.strokeRect(X - 2, Y - 2, 17, ch); }
       }
-      g.globalAlpha = 1; const R = 770; T(g, '已读', R, 40, 灰, 12); g.font = '48px Song16'; g.fillStyle = 白; g.textAlign = 'left'; g.fillText(String(读).padStart(4, '0'), R, 88); T(g, `/ ${n} 页`, R + 106, 88, 灰);
-      T(g, '用时', R + 250, 40, 灰, 12); g.font = '48px Song16'; g.fillStyle = 完 ? 橙 : 白; g.fillText(`${String(Math.floor(o.sec * cl((x - .7) / 6.2))).padStart(2, '0')} 秒`, R + 250, 88);
+      g.globalAlpha = 1; const R = 770; T(g, '已读', R, 40, 灰, 12); g.font = F(48); g.fillStyle = 白; g.textAlign = 'left'; g.fillText(String(读).padStart(4, '0'), R, 88); T(g, `/ ${n} 页`, R + 106, 88, 灰);
+      T(g, '用时', R + 250, 40, 灰, 12); g.font = F(48); g.fillStyle = 完 ? 橙 : 白; g.fillText(`${String(Math.floor(o.sec * cl((x - .7) / 6.2))).padStart(2, '0')} 秒`, R + 250, 88);
       if (!完) 页(g, x < .7 ? 1 : 读 + 1, R, 112, 370, 470, o.name);
       else { const L = ['账目  平', '日期  连续', `签名  ${o.m} 张有问题`]; L.forEach((s, i) => { const k = 毕 - .3 - i * .55; if (k > 0) { g.globalAlpha = cl(k / .2); g.fillStyle = i < 2 ? '#2a2720' : '#46201a'; g.fillRect(R, 130 + i * 74, 370, 58); g.fillStyle = i < 2 ? 绿 : 红; g.fillRect(R, 130 + i * 74, 5, 58); T(g, s, R + 24, 165 + i * 74, i < 2 ? 白 : '#ffc9bf'); } }); g.globalAlpha = 1; }
     },
@@ -51,13 +52,13 @@ const LAB = (() => {
     sun(g, x, o, im) {
       底(g); const px = 24, py = 20, pw = 795, ph = 596, P = q => [px + q[0] * pw, py + q[1] * ph], q = o.pt; g.drawImage(im.yard, px, py, pw, ph); g.fillStyle = `rgba(20,18,14,${.34 * cl((x - .8) / .5)})`; g.fillRect(px, py, pw, ph);
       const 线 = (a, b, k, c, w = 3) => { if (k <= 0) return; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); g.stroke(); }, F = P(q.foot), A = P(q.top), B = P(q.tip);
-      const 牌 = (s, X, Y, k, c) => { if (k <= 0) return; g.globalAlpha = cl(k / .2); g.font = '16px Song16'; const w = g.measureText(s).width + 16; g.fillStyle = '#1b1915e8'; g.fillRect(X, Y - 19, w, 26); T(g, s, X + 8, Y, c); g.globalAlpha = 1; };
+      const 牌 = (s, X, Y, k, c) => { if (k <= 0) return; g.globalAlpha = cl(k / .2); g.font = F(16); const w = g.measureText(s).width + 16; g.fillStyle = '#1b1915e8'; g.fillRect(X, Y - 19, w, 26); T(g, s, X + 8, Y, c); g.globalAlpha = 1; };
       线(F, A, out((x - 1) / .7), 白); 牌('杆高 1.00', A[0] - 104, A[1] + 60, x - 1.5, 白); 线(F, B, out((x - 1.9) / .9), 橙, 4); 牌(`影长 ${q.ratio.toFixed(2)}`, (F[0] + B[0]) / 2 - 30, B[1] + 44, x - 2.6, 橙);
       if (x > 3.2) { g.setLineDash([7, 6]); 线(A, [A[0] + (B[0] - A[0]) * -.62, A[1] + (B[1] - A[1]) * -.62], out((x - 3.2) / .5), '#ffd98a', 2); 线(A, B, out((x - 3.4) / .5), '#ffd98a', 2); g.setLineDash([]); }
       牌('门朝南，影子朝东', px + 18, py + ph - 20, x - 4, 白);
-      const R = 850; T(g, '照片上写的', R, 60, 灰); g.font = '64px Song16'; g.fillStyle = x > 6.6 ? '#6d665a' : 白; g.textAlign = 'left'; g.fillText(o.a, R, 122); if (x > 6.6) { const k = out((x - 6.6) / .3); g.fillStyle = 红; g.fillRect(R - 4, 98, 172 * k, 4); }
+      const R = 850; T(g, '照片上写的', R, 60, 灰); g.font = F(64); g.fillStyle = x > 6.6 ? '#6d665a' : 白; g.textAlign = 'left'; g.fillText(o.a, R, 122); if (x > 6.6) { const k = out((x - 6.6) / .3); g.fillStyle = 红; g.fillRect(R - 4, 98, 172 * k, 4); }
       const L = [['太阳高度', '38°', 3.6], ['太阳方位', '正西', 4.2], ['北纬 30.6° · 7月19日', '', 4.7]]; L.forEach(([a, b, s], i) => { if (x > s) { T(g, a, R, 190 + i * 34, 灰); T(g, b, R + 200, 190 + i * 34, 白); } });
-      if (x > 5) { const [h1, m1] = o.a.split(':').map(Number), [h2, m2] = o.b.split(':').map(Number), k = io((x - 5.1) / 1.4), m = Math.round(h1 * 60 + m1 + (h2 * 60 + m2 - h1 * 60 - m1) * k), 定 = x > 6.6; T(g, '影子说的', R, 340, 定 ? 橙 : 灰); g.font = '96px Song16'; g.fillStyle = 定 ? 橙 : 白; g.textAlign = 'left'; g.fillText(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, R, 436); if (定) T(g, `差了 ${Math.floor((h2 * 60 + m2 - h1 * 60 - m1) / 60)} 小时 ${(h2 * 60 + m2 - h1 * 60 - m1) % 60} 分`, R, 480, 白); }
+      if (x > 5) { const [h1, m1] = o.a.split(':').map(Number), [h2, m2] = o.b.split(':').map(Number), k = io((x - 5.1) / 1.4), m = Math.round(h1 * 60 + m1 + (h2 * 60 + m2 - h1 * 60 - m1) * k), 定 = x > 6.6; T(g, '影子说的', R, 340, 定 ? 橙 : 灰); g.font = F(96); g.fillStyle = 定 ? 橙 : 白; g.textAlign = 'left'; g.fillText(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, R, 436); if (定) T(g, `差了 ${Math.floor((h2 * 60 + m2 - h1 * 60 - m1) / 60)} 小时 ${(h2 * 60 + m2 - h1 * 60 - m1) % 60} 分`, R, 480, 白); }
     },
     // 钱散进很多账户，又流回一个
     flow(g, x, o) {
@@ -66,13 +67,13 @@ const LAB = (() => {
       const 点 = (a, b, u) => { const s = u * u * (3 - 2 * u); g.fillStyle = '#ffd98a'; g.fillRect(a[0] + (b[0] - a[0]) * u - 2, a[1] + (b[1] - a[1]) * s - 2, 4, 4); };
       M.forEach((m, i) => { const s = .8 + i * .11, e = 2.7 + i * .16; 弧(A, m, out((x - s) / .7), '#6f6656', 2); 弧(m, Z, out((x - e) / .8), '#b8683f', 2); if (x > s + .7) for (let k = 0; k < 2; k++) { const u = (x * .55 + h(i, k)) % 1; 点(A, m, u); if (x > e + .8) 点(m, Z, (u + .5) % 1); } });
       M.forEach((m, i) => { const k = x - .8 - i * .11 - .6; if (k > 0) { g.globalAlpha = cl(k / .2); g.fillStyle = '#2d2921'; g.fillRect(m[0] - 78, m[1] - 15, 156, 30); g.strokeStyle = '#6f6656'; g.lineWidth = 1; g.strokeRect(m[0] - 77.5, m[1] - 14.5, 155, 29); T(g, `账户 ${String(i + 1).padStart(2, '0')}`, m[0] - 66, m[1] + 5, 灰, 12); T(g, `${(o.amt[i]).toLocaleString('en-US')}`, m[0] + 66, m[1] + 5, 白, 12, 'right'); g.globalAlpha = 1; } });
-      g.fillStyle = '#46392b'; g.fillRect(A[0] - 84, A[1] - 48, 168, 96); T(g, '储蓄所', A[0], A[1] - 14, 灰, 12, 'center'); g.font = '32px Song16'; g.fillStyle = 白; g.fillText(o.sum, A[0], A[1] + 24);
-      const k = x - 4.9; if (k > 0) { const s = 1 + .25 * (1 - out(k / .3)), 开 = k > 1.5; g.save(); g.translate(...Z); g.scale(s, s); g.globalAlpha = cl(k / .2); g.fillStyle = 开 ? '#5a2119' : '#46392b'; g.fillRect(-150, -74, 330, 148); g.strokeStyle = 开 ? 红 : 橙; g.lineWidth = 3; g.strokeRect(-150, -74, 330, 148); T(g, '最后都进了这个账户', 15, -40, 灰, 12, 'center'); T(g, '户主', 15, -10, 白, 16, 'center'); g.font = '48px Song16'; g.fillStyle = 开 ? '#ffd9d1' : '#8d8577'; g.textAlign = 'center'; g.fillText(开 ? o.name : '＊＊＊', 15, 48); g.restore(); }
+      g.fillStyle = '#46392b'; g.fillRect(A[0] - 84, A[1] - 48, 168, 96); T(g, '储蓄所', A[0], A[1] - 14, 灰, 12, 'center'); g.font = F(32); g.fillStyle = 白; g.fillText(o.sum, A[0], A[1] + 24);
+      const k = x - 4.9; if (k > 0) { const s = 1 + .25 * (1 - out(k / .3)), 开 = k > 1.5; g.save(); g.translate(...Z); g.scale(s, s); g.globalAlpha = cl(k / .2); g.fillStyle = 开 ? '#5a2119' : '#46392b'; g.fillRect(-150, -74, 330, 148); g.strokeStyle = 开 ? 红 : 橙; g.lineWidth = 3; g.strokeRect(-150, -74, 330, 148); T(g, '最后都进了这个账户', 15, -40, 灰, 12, 'center'); T(g, '户主', 15, -10, 白, 16, 'center'); g.font = F(48); g.fillStyle = 开 ? '#ffd9d1' : '#8d8577'; g.textAlign = 'center'; g.fillText(开 ? o.name : '＊＊＊', 15, 48); g.restore(); }
     },
   };
-  const 大 = (g, s, x, y, c = 白, z = 32, al = 'left') => { g.font = `${z}px Song16`; g.fillStyle = c; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, Math.round(x), Math.round(y)); };
+  const 大 = (g, s, x, y, c = 白, z = 32, al = 'left') => { g.font = F(z); g.fillStyle = c; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, Math.round(x), Math.round(y)); };
   const 行 = (s, n) => { const o = []; for (let c = [...s]; c.length;) { let k = Math.min(n, c.length); if ('，。；：、！？'.includes(c[k])) k++; o.push(c.splice(0, k).join('')); } return o; };
-  const 红签 = (g, s, x, y, k) => { if (k <= 0) return; g.globalAlpha = cl(k / .15); g.font = '16px Song16'; const w = g.measureText(s).width + 16, X = Math.max(4, Math.min(W - w - 4, x)); g.fillStyle = '#c8201a'; g.fillRect(X, y, w, 26); T(g, s, X + 8, y + 19, '#fff'); g.globalAlpha = 1; };
+  const 红签 = (g, s, x, y, k) => { if (k <= 0) return; g.globalAlpha = cl(k / .15); g.font = F(16); const w = g.measureText(s).width + 16, X = Math.max(4, Math.min(W - w - 4, x)); g.fillStyle = '#c8201a'; g.fillRect(X, y, w, 26); T(g, s, X + 8, y + 19, '#fff'); g.globalAlpha = 1; };
   const 糊 = {}; // 模糊、过曝的“原始画面”，只做一次
   const 原 = (名, im) => 糊[名] ||= (() => { const c = document.createElement('canvas'); c.width = 160; c.height = Math.round(160 * im.height / im.width); const g = c.getContext('2d'), h = c.height; g.filter = 'grayscale(1) contrast(.75) blur(1.6px)'; g.drawImage(im, 0, 0, 160, h); g.filter = 'none'; for (const [x, y, r] of [[.62, .58, .42], [.79, .57, .34]]) { const q = g.createRadialGradient(x * 160, y * h, 2, x * 160, y * h, r * 160); q.addColorStop(0, '#ffffffff'); q.addColorStop(.35, '#ffffffd8'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 160, h); } g.strokeStyle = '#ffffff40'; for (let i = 0; i < 70; i++) { const x = h2(i) * 160, y = h2(i + 99) * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y + 9); g.stroke(); } return c; })();
   const h2 = i => h(i, 7);
@@ -83,8 +84,8 @@ const LAB = (() => {
       g.drawImage(I, px, py, pw, ph);
       if (扫 < 1) { const 左 = pw * 扫, R = o.raw === 'glare' ? 原(o.img, I) : im[o.raw]; g.save(); g.beginPath(); g.rect(px + 左, py, pw - 左, ph); g.clip(); g.drawImage(R, px, py, pw, ph); g.restore(); g.fillStyle = '#9fe8d8'; g.fillRect(px + 左 - 1, py, 3, ph); g.fillStyle = '#9fe8d822'; g.fillRect(px + 左 - 46, py, 46, ph); }
       T(g, 扫 < 1 && o.raw ? '原始画面' : o.raw ? '还原后' : '原图', px + 10, py + 20, '#fff', 12);
-      const s0 = o.raw ? 2.6 : .7; o.tags.forEach(([名, X, Y, w = .1, hh = .1], i) => { const k = x - s0 - i * 1.15; if (k <= 0) return; const q = out(k / .3), cx = px + X * pw, cy = py + Y * ph, bw = w * pw * (2.4 - 1.4 * q), bh = hh * ph * (2.4 - 1.4 * q); g.globalAlpha = q; g.strokeStyle = '#ff3b2e'; g.lineWidth = 3; g.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); g.globalAlpha = 1; 红签(g, 名, cx - w * pw / 2, i === 1 || i === 2 ? cy - hh * ph / 2 - 32 : cy + hh * ph / 2 + 6, k - .25); });
-      const s1 = s0 + o.tags.length * 1.15; let Y = 60; o.side.forEach((s, i) => { const k = x - s1 - i * .7, 强 = s.startsWith('!'); const L = 行(强 ? s.slice(1) : s, 强 ? 9 : 17); if (k > 0) { g.globalAlpha = cl(k / .2); g.fillStyle = 强 ? '#46201a' : '#2a2720'; const hh = L.length * (强 ? 40 : 25) + 22; g.fillRect(866, Y, 290, hh); g.fillStyle = 强 ? 红 : 绿; g.fillRect(866, Y, 5, hh); L.forEach((q, j) => 强 ? 大(g, q, 882, Y + 43 + j * 40, '#ffd0c6') : T(g, q, 882, Y + 30 + j * 25)); g.globalAlpha = 1; } Y += L.length * (强 ? 40 : 25) + 36; });
+      const 步 = o.step || 1.15, s0 = o.raw ? 2.6 : .7; o.tags.forEach(([名, X, Y, w = .1, hh = .1], i) => { const k = x - s0 - i * 步; if (k <= 0) return; const q = out(k / .3), cx = px + X * pw, cy = py + Y * ph, bw = w * pw * (2.4 - 1.4 * q), bh = hh * ph * (2.4 - 1.4 * q); g.globalAlpha = q; g.strokeStyle = '#ff3b2e'; g.lineWidth = 3; g.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); g.globalAlpha = 1; 红签(g, 名, cx - w * pw / 2, i === 1 || i === 2 ? cy - hh * ph / 2 - 32 : cy + hh * ph / 2 + 6, k - .25); });
+      const s1 = s0 + o.tags.length * 步; let Y = 60; o.side.forEach((s, i) => { const k = x - s1 - i * .7, 强 = s.startsWith('!'); const L = 行(强 ? s.slice(1) : s, 强 ? 9 : 17); if (k > 0) { g.globalAlpha = cl(k / .2); g.fillStyle = 强 ? '#46201a' : '#2a2720'; const hh = L.length * (强 ? 40 : 25) + 22; g.fillRect(866, Y, 290, hh); g.fillStyle = 强 ? 红 : 绿; g.fillRect(866, Y, 5, hh); L.forEach((q, j) => 强 ? 大(g, q, 882, Y + 43 + j * 40, '#ffd0c6') : T(g, q, 882, Y + 30 + j * 25)); g.globalAlpha = 1; } Y += L.length * (强 ? 40 : 25) + 36; });
     },
     // 三条路一起跑，最后指向同一个东西
     three(g, x, o, im) {
@@ -110,5 +111,5 @@ const LAB = (() => {
         if (x > 5.2) { const k = cl((x - 5.2) / .25), y1 = Y0 - o.a * 比, y2 = Y0 - o.b * 比; g.globalAlpha = k; g.strokeStyle = '#ffd98a'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(600, y1); g.lineTo(990, y1); g.moveTo(800, y2); g.lineTo(990, y2); g.stroke(); g.setLineDash([]); g.fillStyle = '#46201a'; g.fillRect(960, 250, 190, 118); g.strokeStyle = 红; g.lineWidth = 3; g.strokeRect(960, 250, 190, 118); T(g, '矮了', 1055, 282, '#d9a79d', 16, 'center'); 大(g, `${o.a - o.b} 厘米`, 1055, 326, '#ffe0d8', 32, 'center'); T(g, '不是同一个人', 1055, 354, '#ffb9ad', 16, 'center'); g.globalAlpha = 1; } }
     },
   });
-  return { 画: (g, o, x, im) => 图[o.k](g, x, o, im) };
+  return { 字: v => { 清 = v; }, 画: (g, o, x, im) => 图[o.k](g, x, o, im) };
 })();
