@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh"><meta charset="utf-8"><title>老桌面样张</title>
-<!-- 高还原老桌面样张，1920×1080 固定机位。地址后面加 #1 #2 #3 #4 看不同画面。图标全部自己画，软件名是编的 -->
+<!-- 高还原老桌面样张，1920×1080 固定机位。地址后面加 #1 到 #5 看不同画面。图标全部自己画，软件名是编的 -->
 <style>
 @font-face{font-family:Ming;src:url(../素材/字体/ming.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -58,6 +58,11 @@ svg{display:block}i{font-style:normal}
 .fd{position:absolute;height:35px;border:1.5px solid #7f9db9;background:#fff;font-size:20px;line-height:31px;padding-left:8px}
 .xb{position:absolute;height:38px;border:2px solid #003c74;border-radius:5px;background:linear-gradient(#fff,#f0efe8 80%,#d8d0c4);font-size:20px;line-height:33px;text-align:center}
 #ms{position:absolute;width:26px;height:36px;z-index:999;filter:drop-shadow(2px 2px 1px #0006)}
+/* AI 比对：一屏一件事，同色同物 */
+#ai{position:absolute;left:180px;top:100px;width:1560px;height:812px;background:#fff;border-radius:14px;box-shadow:0 12px 50px #0009;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif;color:#1d1d1f;padding:24px 34px}#ai h2{font-size:28px;display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid #e6e6e8}#ai h2 svg{width:34px;height:34px}#ai h2 small{margin-left:auto;font:400 21px/1 inherit;color:#8a8a90}
+#ai .pr{display:flex;gap:28px;margin-top:20px}#ai .pr>div{width:732px}#ai .im2{position:relative;height:549px;border-radius:10px;overflow:hidden}#ai .im2 img{width:732px;height:549px;display:block}#ai .im2 i{position:absolute;border:4px solid;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0007}#ai .y{border-color:#ffd02e!important}#ai .b{border-color:#4db4ff!important}
+#ai p{display:flex;gap:12px;margin-top:14px;font-size:22px;align-items:center}#ai p b{margin-right:auto;font-size:24px}#ai p span{padding:7px 16px;border-radius:9px;background:#fff5d3}#ai p span+span{background:#e3f2ff}#ai p span:before{content:"●";margin-right:8px;color:#e0a800}#ai p span+span:before{color:#2f94e0}
+#ai .en{position:absolute;left:34px;right:34px;bottom:24px;border-top:1px solid #e6e6e8;padding-top:20px;font-size:32px;font-weight:700;display:flex}#ai .en small{margin-left:auto;font-size:21px;font-weight:400;color:#2f7fc4;align-self:center}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gy" x2="0" y2="1"><stop stop-color="#fff3b0"/><stop offset="1" stop-color="#e9b43a"/></linearGradient><linearGradient id="gb" x2="1" y2="1"><stop stop-color="#cfeaff"/><stop offset=".5" stop-color="#4d9be8"/><stop offset="1" stop-color="#1c4fa8"/></linearGradient><linearGradient id="gg" x2="0" y2="1"><stop stop-color="#b9f098"/><stop offset="1" stop-color="#2d8f24"/></linearGradient><linearGradient id="gs" x2="0" y2="1"><stop stop-color="#f6f8fb"/><stop offset="1" stop-color="#9aa8b8"/></linearGradient><linearGradient id="go2" x2="0" y2="1"><stop stop-color="#ffc56b"/><stop offset="1" stop-color="#e0701a"/></linearGradient>
@@ -107,6 +112,7 @@ const im=(p,c)=>`<div class="im" style="left:70px;top:48px"><p>${p}|</p><div>${c
 const S={
 1:()=>desk+pal+chat(640,54,'妈','flo','平平安安就好',[['妈','20:58:40','吃饭没有']],'')+chat(520,100,'小禾','gir','手术完我要吃火锅 ^_^',[['小禾','21:03:03','哥 你还在店里吗'],['小禾','21:03:21','妈今天又去借钱了'],['小屿','21:03:33','你别管这个',1],['小禾','21:03:35','我都听见了']],'明天哥来',im("kan'ni",['看你','看','砍','刊','坎']))+bar([['im','来信2008'],['ai','AI 助手'],['flo','与 妈 聊天中'],['gir','与 小禾 聊天中']],3,'21:03')+ms(1010,330),
 2:()=>desk+pal+ex(280,76,1290,900,'照片',th(0,'修车铺_白天正面','DSC01214.JPG')+th(1,'club','DSC01215.JPG')+th(2,'home','DSC01216.JPG',1)+th(3,'rain','CAM_1216.JPG'),1)+view(330,46,'修车铺_白天正面','DSC01214.JPG')+bar([['im','来信2008'],['ai','AI 助手'],['fo','照片'],['pi','DSC01214.JPG - 图…']],3,'21:14')+ms(620,330),
+5:()=>{const k=732/1152,r=(c,x,y,d)=>`<i class="${c}" style="left:${x*k}px;top:${y*k}px;width:${d}px;height:${d}px"></i>`,g=(t,f,a,b,m)=>`<div><div class="im2"><img src="${P+f}.jpg">${m}</div><p><b>${t}</b><span>${a}</span><span>${b}</span></p></div>`;return desk+pal+chat(520,100,'路过','boy','',[],'')+`<div style="position:absolute;inset:0 0 44px;background:#0005"></div><div id="ai"><h2>${U('ai')}照片比对<small>两张照片，同一根电线杆</small></h2><div class="pr">${g('刚收到的','修车铺_夜里摄像头','玻璃上的台灯','电线杆在左',r('y',517,235,74)+r('b',341,470,84))}${g('傍晚那张','修车铺_傍晚对面','三楼亮灯的窗','电线杆在右',r('y',633,225,60)+r('b',822,355,84))}</div><div class="en">拍照的人，就在三楼这扇窗里。<small>位置已对上　是谁：未知</small></div></div>`+bar([['im','来信2008'],['ai','AI 助手'],['boy','与 路过 聊天中']],1,'21:17')+ms(745,275)},
 4:()=>desk+pal+ex(280,76,1290,900,'照片',th(0,'修车铺_白天正面','DSC01214.JPG')+th(1,'修车铺_傍晚对面','Image002.jpg',1),1).replace('4 个对象','2 个对象')+view(420,60,'修车铺_傍晚对面','Image002.jpg').replace('width:1090px','width:1080px')+bar([['im','来信2008'],['ai','AI 助手'],['fo','照片'],['pi','Image002.jpg - 图…']],3,'21:15')+ms(1010,300),
 3:()=>desk+date+`<div class="nt">${U('im').replace('<svg','<svg style="width:22px;height:22px;display:inline-block;vertical-align:-4px"')} 来信2008${U('gir','a')}<div><b>小禾</b><br>(526×××482)<br>上线了。</div></div>`+bar([['ai','AI 助手'],['pc','日期和时间 属性']],1,'21:03')+ms(880,610)};
 document.getElementById('d').innerHTML=S[location.hash.slice(1)||1]();
