@@ -3,10 +3,11 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright-core');
 const { 编译, 解码 } = require('./compile'), { 合成 } = require('./audio');
-const 根 = path.join(__dirname, '..'), FPS = 30;
+const 根 = path.join(__dirname, '..'), FPS = 24;
 
 async function 开浏览器() {
-  for (const o of [{ channel: 'msedge' }, { channel: 'chrome' }, { executablePath: '/opt/pw-browsers/chromium' }]) try { return await chromium.launch(o); } catch {}
+  const args = ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'];   // 有显卡用显卡，没有就用处理器硬算
+  for (const o of [{ channel: 'msedge' }, { channel: 'chrome' }, { executablePath: '/opt/pw-browsers/chromium' }]) try { return await chromium.launch({ ...o, args }); } catch {}
   throw new Error('没找到 Edge 或 Chrome 浏览器，请先装一个。');
 }
 async function main() {
@@ -24,23 +25,34 @@ async function main() {
   const 出 = path.join(根, '成片'); fs.mkdirSync(出, { recursive: true });
   const wav = path.join(出, 名 + '.声音.tmp'), mp4 = path.join(出, 名 + '.mp4');
   fs.writeFileSync(wav, 合成(tl));
-  const 图 = {}; for (const f of ['wallpaper', 'clip', 'room1', 'room2']) 图[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '图片', f + '.jpg')).toString('base64');
+  const 图 = {}; for (const f of ['wallpaper', 'clip', 'room1', 'room2', 'yard']) 图[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '图片', f + '.jpg')).toString('base64');
+  const 屋 = {}; for (const f of ['lamp', 'room', 'screen']) 屋[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '房间', f + '.jpg')).toString('base64');
+  const 四角 = JSON.parse(fs.readFileSync(path.join(根, '素材', '房间', 'quad.json')));
   const br = await 开浏览器();
   try {
     // 几个页面分段同时画，再按顺序拼起来
     const 工 = Math.max(1, Math.min(4, os.cpus().length - 1)), 首 = Math.round(起 * FPS), 尾 = Math.ceil(止 * FPS), 块 = 15;
     const 页 = await Promise.all(Array.from({ length: 工 }, async () => {
-      const p = await br.newPage({ viewport: { width: 1920, height: 1080 } });
-      p.on('pageerror', e => console.error('画面出错：' + e.message));
-      await p.goto(pathToFileURL(path.join(__dirname, 'stage.html')).href);
-      await p.evaluate(async ([t, m]) => { window.TL = t; await load(m); }, [tl, 图]); return p;
+      // 每组两个页面：“桌面”画电脑屏幕里的内容，“摄影机”把它装进屋里的显示器再拍下来
+      const 开 = async (文件, width, height) => { const p = await br.newPage({ viewport: { width, height } }); p.on('pageerror', e => console.error('画面出错：' + e.message)); await p.goto(pathToFileURL(path.join(__dirname, 文件)).href); return p; };
+      const 桌面 = await 开('desktop.html', 1280, 960), 摄影机 = await 开('film.html', 1920, 1080);
+      await 桌面.evaluate(async ([t, m]) => { window.TL = t; await load(m); }, [tl, 图]);
+      await 摄影机.evaluate(([t, r, q]) => init(t, r, q), [tl, 屋, 四角]); return { 桌面, 摄影机, 有: false };
     }));
     const ff = spawn(require('@ffmpeg-installer/ffmpeg').path, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-',
-      '-ss', String(起), '-f', 'wav', '-i', wav, '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', mp4],
+      '-ss', String(起), '-f', 'wav', '-i', wav, '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', mp4],
       { stdio: ['pipe', 'inherit', 'inherit'] });
     const 完 = new Promise((ok, no) => { ff.on('error', no); ff.on('close', c => c ? no(new Error('视频合成失败；如果正在播放旧成片，请先关掉播放器')) : ok()); });
     完.catch(() => {}); ff.stdin.on('error', () => {});
-    const 画块 = async (p, a) => { const r = []; let img; for (let i = a; i < Math.min(尾, a + 块); i++) { if (await p.evaluate(t => draw(TL, t), i / FPS) || !img) img = await p.screenshot({ type: 'jpeg', quality: 94 }); r.push(img); } return r; };
+    const 画块 = async (p, a) => {
+      const r = [];
+      for (let i = a; i < Math.min(尾, a + 块); i++) {
+        const t = i / FPS; let 新 = null;
+        if (await p.桌面.evaluate(t => draw(TL, t), t) || !p.有) { 新 = 'data:image/jpeg;base64,' + (await p.桌面.screenshot({ type: 'jpeg', quality: 97 })).toString('base64'); p.有 = true; }
+        r.push(Buffer.from(await p.摄影机.evaluate(([t, s]) => shot(t, s), [t, 新]), 'base64'));
+      }
+      return r;
+    };
     let 报 = -1; const 队 = []; let 下 = 首; const 闲 = [...页];
     const 派 = () => { while (闲.length && 下 < 尾 && 队.length < 工 * 3) { const p = 闲.pop(), a = 下; 下 += 块; const j = 画块(p, a).finally(() => { 闲.push(p); 派(); }); j.catch(() => {}); 队.push({ a, j }); } };
     派();

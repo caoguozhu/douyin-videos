@@ -17,6 +17,22 @@ assert.strictEqual(编译('[我打字] 好\n[停] 1\n[删字]').ops.find(o => o.
   const 首字 = c => 句.filter(x => x.cmd === c).map(x => x.arg[0]).join('');
   assert(首字('对方').startsWith('别来他在看')); assert(首字('我').endsWith('等我'));
 }
+{ // 《二十三个签名》：真凶第三句话露馅，圈出的必须正好是这句；前面不能有别人先提到 23
+  const 句 = 解析(解码(fs.readFileSync(path.join(d, '二十三个签名.txt')))), 他 = 句.filter(x => x.cmd === '对方'), k = Number(句.find(x => x.cmd === '圈出').arg);
+  assert(他[k - 1].arg.includes('23个签名')); const 数 = 句.findIndex(x => x.cmd === '查卷宗'), 露 = 句.indexOf(他[k - 1]);
+  assert(露 < 数, '要在 AI 数出来之前露馅'); assert(句.slice(0, 数).every(x => x === 他[k - 1] || !/23(?!:)/.test(x.arg) || x.cmd === '时间'), '别人不能先提到 23');
+}
+assert.throws(() => 编译('[对方] 在\n[圈出] 2'), /一共说了 1 句/);
+assert.throws(() => 编译('[看影子] 16:20 | 09:10'), /前面早/);
+assert.throws(() => 编译('[查卷宗] 2000 | 3'), /1386/);
+assert.throws(() => 编译('[发照片] a.jpg | 月亮'), /照片只能是/);
+{ // 分到各账户的钱，加起来要等于总数
+  const o = 编译('[查资金] 87万 | 11 | 某人').ops.find(o => o.type === 'lab'); assert.strictEqual(o.amt.reduce((a, b) => a + b), 870000); assert(o.amt.every(v => v > 0));
+}
+{ // 影子算出来的时间，要和真实太阳位置对得上（北纬 30.6°，7 月 19 日 16:20，影长 ÷ 杆高）
+  const φ = 30.6 * Math.PI / 180, δ = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * 484 / 365), 时角 = (15 * (16 + 20 / 60 + (4 * (114.3 - 120) - 6) / 60 - 12)) * Math.PI / 180;
+  const 高 = Math.asin(Math.sin(φ) * Math.sin(δ) + Math.cos(φ) * Math.cos(δ) * Math.cos(时角)); assert(Math.abs(1 / Math.tan(高) - require('./影子点.json').ratio) < 0.05);
+}
 assert.strictEqual(解析('\n# 备注\n【我】 好')[0].arg, '好');
 assert.strictEqual(解码(Buffer.from([0xc4, 0xe3])), '你');
 assert.strictEqual(解码(Buffer.from('\uFEFF你')), '你');

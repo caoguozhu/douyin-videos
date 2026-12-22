@@ -1,17 +1,21 @@
 // 把剧本变成时间轴：什么时刻，发生什么。画面和声音都照这份时间轴来。
 const { pinyin } = require('pinyin-pro');
+const 影子点 = require('./影子点.json');   // 物证照片里杆子底、杆子顶、影子尖的位置，和照片一起渲染出来的
 
 const 节奏 = { 每字阅读: 0.12, 最短阅读: 0.9, 打字: 1, AI每字: 0.05, AI思考: 1.1, 镜头: 0.8, 黑屏: 3 };
 // 每个窗口的位置，和鼠标会去的地方。舞台是 1920×1080
 const 窗口 = {
   网页: { id: 'bbs', at: [700, 300] }, 聊天: { id: 'chat', at: [1200, 742] }, AI: { id: 'ai', at: [430, 752] },
+  分析: { id: 'lab', at: [960, 700] },
   照片: { id: 'photo', at: [880, 500] }, 视频: { id: 'cam', at: [1130, 560] }, 路由器: { id: 'router', at: [900, 640] },
 };
-const 点 = { 发送: [1690, 826], AI发送: [872, 792], 聊天框: [1180, 752], AI框: [420, 742], 弹窗: [1770, 940], 刷新: [372, 118], 图片: [1120, 590], 接受: [1290, 585] };
+const 点 = { 发送: [1690, 826], AI发送: [872, 792], 聊天框: [1180, 752], AI框: [420, 742], 弹窗: [1770, 1300], 刷新: [372, 118], 图片: [1120, 590], 接受: [1290, 585], 关分析: [1826, 98] };
 const 说明 = {
   时间: 1, 镜头: 1, 字幕: 1, 对方: 1, 我: 1, 问AI: 1, AI: 1, 关闭聊天: 0, 停: 1, 黑屏: 1, 名字: 1, 系统: 1, 抖动: 0, 我打字: 1, 删字: 0, 工具: 1, 越界: 1,
   帖子: 1, 回帖: 1, 滚动: 1, 上线: 0, 发照片: 1, 看照片: 0, 照片信息: 1, 藏头: 1, 视频: 0, 闪灯: 0, 开门: 0, 断线: 0, 设备: 1, 断电: 0, 声音: 1, 配乐: 1,
+  桌面: 1, 查卷宗: 1, 比签名: 1, 看影子: 1, 查资金: 1, 圈出: 1,
 };
+const 照片表 = { 发卡: 'clip', 银行: 'yard' };
 const 声音表 = { 敲门: 'knock', 关窗: 'window', 重音: 'boom' };
 
 function 解码(buf) {
@@ -32,9 +36,9 @@ function 解析(text) {
     const [, cmd, arg] = m;
     if (!(cmd in 说明)) 出错(`不认识 [${cmd}]，可用的有：${Object.keys(说明).join('、')}`);
     if (!arg && 说明[cmd]) 出错('后面缺内容');
-    if (['停', '滚动', '藏头'].includes(cmd) && !(Number(arg) >= 0)) 出错(`[${cmd}] 后面要写数字`);
+    if (['停', '滚动', '藏头', '圈出'].includes(cmd) && !(Number(arg) >= 0)) 出错(`[${cmd}] 后面要写数字`);
     if (cmd === '时间' && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(arg)) 出错('时间要写成 21:46 这样（英文冒号）');
-    if (cmd === '镜头' && arg !== '全景' && !窗口[arg]) 出错(`镜头只能是：全景、${Object.keys(窗口).join('、')}`);
+    if (cmd === '镜头' && !['全景', '房间'].includes(arg) && !窗口[arg]) 出错(`镜头只能是：房间、全景、${Object.keys(窗口).join('、')}`);
     if (cmd === '声音' && !声音表[arg]) 出错(`声音只能是：${Object.keys(声音表).join('、')}`);
     if (cmd === '配乐' && !['紧张', '停'].includes(arg)) 出错('配乐只能是：紧张、停');
     out.push({ cmd, arg, n: i + 1 });
@@ -81,7 +85,7 @@ function 打字(text, t, rnd) {
 }
 
 function 编译(text) {
-  const ops = [], rnd = 随机(2008); let t = 0.3, 钟 = { t: 0, s: 21 * 3600 }, 关了 = false, 草稿 = null, 手 = [1000, 620], 前台 = '', 上 = '', 相机有 = false, 照片有 = false, 断了 = false;
+  const ops = [], rnd = 随机(2008); let t = 0.3, 钟 = { t: 0, s: 21 * 3600 }, 关了 = false, 草稿 = null, 手 = [1000, 620], 前台 = '', 上 = '', 相机有 = false, 照片有 = false, 断了 = false, 我名 = '林建平', 分析前 = '', 对方数 = 0;
   const add = (type, o = {}) => { const x = { type, t, ...o }; ops.push(x); return x; };
   const 时分秒 = () => { const s = Math.floor(钟.s + t - 钟.t) % 86400; return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
   const 阅读 = s => Math.max(节奏.最短阅读, [...s].length * 节奏.每字阅读);
@@ -95,7 +99,8 @@ function 编译(text) {
   };
   const 点击 = btn => { add('click', { btn }); t += 0.12; };
   const 到前台 = id => { if (前台 !== id) { add('raise', { id }); 前台 = id; } };
-  const 看 = 名 => { add('cam', { to: 名 === '全景' ? 'all' : 名 === '角落' ? 'corner' : 窗口[名].id, d: 节奏.镜头 }); };
+  let 在房间 = true; const 镜长 = 名 => 名 === '房间' || 在房间 ? 2.4 : 节奏.镜头;   // 从屋里推进屏幕要慢一点
+  const 看 = 名 => { add('cam', { to: 名 === '房间' ? 'room' : 名 === '全景' ? 'all' : 名 === '角落' ? 'corner' : 窗口[名].id, d: 镜长(名) }); 在房间 = 名 === '房间'; };
   const 输入 = (box, arg) => {
     到前台(box); 移(box === 'chat' ? 点.聊天框 : 点.AI框, 30); if (上 !== '我' && 上 !== '问AI') { 点击(''); t += 0.15; }
     const r = 打字(arg, t, rnd), o = add('type', { box, steps: r.steps, keys: r.keys, end: 1e9 }); t = r.end + 0.12; return o;
@@ -114,13 +119,15 @@ function 编译(text) {
     if (断了 && !['黑屏', '停', '声音'].includes(cmd)) 错('断电之后只能写 [黑屏]、[停]、[声音]');
     switch (cmd) {
       case '时间': { const [h, m] = arg.split(':').map(Number); 钟 = { t, s: h * 3600 + m * 60 }; add('clock', { s: 钟.s }); break; }
-      case '名字': add('name', { text: arg }); break;
+      case '名字': { const [text, 像] = 拆(arg); add('name', { text, av: 像 === '男' ? 'm' : 'g' }); break; }
+      case '桌面': add('icons', { names: 拆(arg) }); break;
       case '停': t += Number(arg); break;
       case '声音': add('sound', { id: 声音表[arg] }); t += 0.9; break;
       case '配乐': add('music', { on: arg === '紧张' }); break;
       case '镜头': {
-        看(arg); if (arg === '全景') { t += 节奏.镜头; break; }
-        const w = 窗口[arg]; if (前台 !== w.id) { t += 0.15; 移(w.at, 40); 点击(''); 到前台(w.id); t += 0.35; } else t += 节奏.镜头; break;
+        if (前台 === 'lab' && arg !== '分析' && 窗口[arg]) { 移(点.关分析, 4); 点击(''); add('close', { id: 'lab' }); 前台 = 分析前; }
+        const 久 = 镜长(arg); 看(arg); if (arg === '全景' || arg === '房间') { t += 久; break; }
+        const w = 窗口[arg]; if (前台 !== w.id) { t += 0.15; 移(w.at, 40); 点击(''); 到前台(w.id); t += 0.35; } else t += 久; break;
       }
       case '字幕': { const d = 阅读(arg) + 0.7; add('sub', { text: arg, end: t + d }); t += d; break; }
       case '黑屏': { const d = Math.max(节奏.黑屏, 阅读(arg) + 1.2); add('black', { text: arg, end: t + d }); t += d; break; }
@@ -134,12 +141,12 @@ function 编译(text) {
       case '系统': t += 0.4; add('sys', { text: arg }); t += 1.2; break;
       case '对方': {
         到前台('chat'); t += 0.35; const 写 = Math.min(2.4, 0.7 + [...arg].length * 0.07) * (0.85 + rnd() * 0.3);
-        add('typing', { end: t + 写 }); t += 写; add('chat', { who: '对方', text: arg, time: 时分秒() }); t += 阅读(arg); break;
+        add('typing', { end: t + 写 }); t += 写; add('chat', { who: '对方', text: arg, time: 时分秒() }); 对方数++; t += 阅读(arg); break;
       }
       case '我': 发送('chat', arg); add('chat', { who: '我', text: arg, time: 时分秒() }); t += 0.5; break;
       case '我打字': 草稿 = 输入('chat', arg); 移(点.发送); t += 0.25; break;
       case '删字': if (!草稿) 错('[删字] 前面要先有 [我打字]'); 草稿.end = t; 草稿 = null; add('erase'); t += 0.5; break;
-      case '发照片': 到前台('chat'); add('typing', { end: t + 1.1 }); t += 1.1; add('pic', { text: arg, time: 时分秒() }); t += 1.1; break;
+      case '发照片': 到前台('chat'); { const [text, 图] = 拆(arg); if (图 && !照片表[图]) 错(`照片只能是：${Object.keys(照片表).join('、')}`); add('typing', { end: t + 1.1 }); t += 1.1; add('pic', { text, img: 照片表[图] || 'clip', time: 时分秒() }); } t += 1.1; break;
       case '看照片': 移(点.图片, 12); 点击(''); t += 0.02; 点击(''); 到前台('photo'); 照片有 = true; add('load'); t += 0.1; 看('照片'); t += 1.7; break;
       case '照片信息': if (!照片有) 错('[照片信息] 前面要先有 [看照片]'); 移([1150, 420], 20); 点击(''); add('info', { rows: 拆(arg) }); t += 1.0 + 拆(arg).length * 0.35; break;
       case '抖动': t += 0.3; add('shake', { end: t + 0.65 }); t += 1.1; break;
@@ -159,6 +166,15 @@ function 编译(text) {
       case '开门': add('flicker', { end: t + 1.3 }); t += 0.7; add('door'); t += 2.6; break;
       case '断线': add('drop'); t += 1.2; break;
       case '设备': add('devices', { rows: arg.split(';').map(拆) }); 到前台('router'); t += 0.1; 看('路由器'); t += 节奏.镜头 + 0.4; break;
+      case '查卷宗': case '比签名': case '看影子': case '查资金': {
+        const a = 拆(arg), 数 = (v, 名) => { const k = Number(v); if (!(k > 0 && Number.isInteger(k))) 错(`${名}要写整数`); return k; }; let o, dur;
+        if (cmd === '查卷宗') { const n = 数(a[0], '页数'), m = 数(a[1], '有问题的张数'); if (n > 1386 || m > n) 错('页数最多 1386，有问题的不能比总数多'); if (a[2]) 我名 = a[2]; const bad = []; while (bad.length < m) { const i = Math.floor((0.06 + rnd() * 0.93) * n); if (!bad.includes(i)) bad.push(i); } o = { k: 'vault', n, m, bad, name: 我名, sec: 数(a[3] || '41', '秒数'), title: `AI 助手 - 正在读卷宗（${n} 页）` }; dur = 10; }
+        if (cmd === '比签名') { 我名 = a[0]; const n = 数(a[1], '张数'); if (n > 24) 错('签名最多 24 张'); o = { k: 'sigs', name: a[0], n, title: 'AI 助手 - 签名比对' }; dur = 6.6; }
+        if (cmd === '看影子') { if (!a.every(x => /^\d\d:\d\d$/.test(x)) || a.length !== 2 || a[0] >= a[1]) 错('要写成 09:10 | 16:20，前面早、后面晚'); o = { k: 'sun', a: a[0], b: a[1], pt: 影子点, title: 'AI 助手 - 影子推算时间' }; dur = 7.4; }
+        if (cmd === '查资金') { const n = 数(a[1], '账户数'), 总 = parseFloat(a[0]) * 1e4; if (n < 2 || n > 14 || !(总 > 0)) 错('要写成 87万 | 11 | 户主，账户 2 到 14 个'); const w = Array.from({ length: n }, () => 0.5 + rnd()), 和 = w.reduce((x, y) => x + y), amt = w.map(x => Math.round(总 * x / 和 / 100) * 100); amt[0] += 总 - amt.reduce((x, y) => x + y); o = { k: 'flow', sum: a[0], n, name: a[2], amt, title: 'AI 助手 - 资金流向' }; dur = 7.6; }
+        if (前台 !== 'lab') 分析前 = 前台; add('lab', { ...o, dur }); 前台 = 'lab'; add('raise', { id: 'lab' }); 看('分析'); t += dur + 1; break;
+      }
+      case '圈出': { const k = Number(arg); if (!(k >= 1 && k <= 对方数)) 错(`对方到这里一共说了 ${对方数} 句`); 到前台('chat'); const o = add('ring', { n: k }); t += 4.2; o.end = t; break; }
       case '断电': add('off'); 断了 = true; t += 2.2; break;
     }
     上 = cmd;

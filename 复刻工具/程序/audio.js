@@ -35,6 +35,11 @@ function 合成(tl) {
     case 'beat': 放('boom', o.t, 0.2 + o.k * 0.05, 0, 0.9, 0.3); break;
     case 'close': 放('boom', o.t, 0.45, 0, 1, 0.3); break;
     case 'tool': if (!o.calm) 放('boom', o.t, 0.4, 0, 0.85, 0.3); break;
+    case 'lab': {
+      if (o.k === 'vault') for (let i = 0, 上 = -1; i < 620; i++) { const u = i / 620, 页 = Math.floor(u ** 1.7 * 150); if (页 !== 上) { 上 = 页; 键(o.t + 0.7 + u * 6.2, 0.035 + 0.05 * u); } } // 翻页声越来越密
+      const 落 = { vault: 8.3, sigs: 5.5, sun: 6.6, flow: 6.4 }[o.k]; 放('boom', o.t + 落, 0.42, 0, 0.9, 0.3); if (o.k === 'sigs') for (let i = 0; i < o.n; i++) 键(o.t + 0.15 + i * 0.045, 0.06); break;
+    }
+    case 'ring': 放('boom', o.t + 1.2, 0.42, 0, 0.8, 0.3); break;
     case 'flicker': 放('static', o.t, 0.3, 0, 1, 0.15); 放('switch', o.t + 0.02, 0.12, 0.4, 1.3, 0.5); break;
     case 'door': 放('boom', o.t, 0.5, 0, 0.7, 0.4); break;
     case 'drop': 放('switch', o.t, 0.25, 0, 1.4, 0.2); break;
