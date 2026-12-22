@@ -19,7 +19,7 @@ assert.strictEqual(编译('[我打字] 好\n[停] 1\n[删字]').ops.find(o => o.
 }
 { // 《二十三个签名》：真凶第三句话露馅，圈出的必须正好是这句；前面不能有别人先提到 23
   const 句 = 解析(解码(fs.readFileSync(path.join(d, '二十三个签名.txt')))), 他 = 句.filter(x => x.cmd === '对方'), k = Number(句.find(x => x.cmd === '圈出').arg);
-  assert(他[k - 1].arg.includes('23个签名')); const 数 = 句.findIndex(x => x.cmd === '查卷宗'), 露 = 句.indexOf(他[k - 1]);
+  assert(他[k - 1].arg.includes('23张收据')); assert(句.some(x => x.cmd === 'AI' && x.arg.includes('22张')), '要交代起诉书只有22张'); assert(!句.some(x => x.cmd === '我' && x.arg.includes('23')), '“我”不能告诉周律师是23张'); const 数 = 句.findIndex(x => x.cmd === '查卷宗'), 露 = 句.indexOf(他[k - 1]);
   assert(露 < 数, '要在 AI 数出来之前露馅'); assert(句.slice(0, 数).every(x => x === 他[k - 1] || !/23(?!:)/.test(x.arg) || x.cmd === '时间'), '别人不能先提到 23');
 }
 assert.throws(() => 编译('[对方] 在\n[圈出] 2'), /一共说了 1 句/);
