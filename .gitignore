@@ -1,0 +1,5 @@
+node_modules/
+.env
+.env.*
+复刻工具/成片/
+*.tmp
