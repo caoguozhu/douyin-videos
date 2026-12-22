@@ -25,7 +25,7 @@ async function main() {
   const 出 = path.join(根, '成片'); fs.mkdirSync(出, { recursive: true });
   const wav = path.join(出, 名 + '.声音.tmp'), mp4 = path.join(出, 名 + '.mp4');
   fs.writeFileSync(wav, 合成(tl));
-  const 图 = {}; for (const f of ['wallpaper', 'clip', 'room1', 'room2', 'yard']) 图[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '图片', f + '.jpg')).toString('base64');
+  const 图 = {}; for (const f of fs.readdirSync(path.join(根, '素材', '图片')).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4))) 图[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '图片', f + '.jpg')).toString('base64');
   const 屋 = {}; for (const f of ['lamp', 'room', 'screen']) 屋[f] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(根, '素材', '房间', f + '.jpg')).toString('base64');
   const 四角 = JSON.parse(fs.readFileSync(path.join(根, '素材', '房间', 'quad.json')));
   const br = await 开浏览器();

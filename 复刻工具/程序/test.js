@@ -33,6 +33,18 @@ assert.throws(() => 编译('[发照片] a.jpg | 月亮'), /照片只能是/);
   const φ = 30.6 * Math.PI / 180, δ = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * 484 / 365), 时角 = (15 * (16 + 20 / 60 + (4 * (114.3 - 120) - 6) / 60 - 12)) * Math.PI / 180;
   const 高 = Math.asin(Math.sin(φ) * Math.sin(δ) + Math.cos(φ) * Math.cos(δ) * Math.cos(时角)); assert(Math.abs(1 / Math.tan(高) - require('./影子点.json').ratio) < 0.05);
 }
+assert.throws(() => 编译('[填答案] 是 | 5'), /验证页/);
+assert.throws(() => 编译('[看图] 看 | 月亮 | 车牌=x'), /能分析的照片/);
+assert.throws(() => 编译('[看图] 看 | 雨夜车 | 天线=x'), /能标/);
+assert.throws(() => 编译('[拆局] 只有一段'), /8 段/);
+assert.throws(() => 编译('[换人] 甲 | 猫'), /头像只能是/);
+{ // 倒计时要正好停在写的秒数；拦截以后聊天关掉，换人能重新打开
+  const o = 编译('[验证页] 问 | 180\n[停] 2\n[填答案] 是 | 5').ops.find(o => o.type === 'page'); assert(o.left === 5 && o.end > o.t && o.ok > o.end);
+  assert.throws(() => 编译('[加好友] 1 | 好\n[拦截] 停\n[对方] 在'), /已经关了/); 编译('[加好友] 1 | 好\n[拦截] 停\n[换人] 甲\n[对方] 在');
+}
+{ // 剧本里用到的照片都要在素材里
+  const 图 = path.join(__dirname, '..', '素材', '图片'); for (const f of fs.readdirSync(d).filter(f => f.endsWith('.txt'))) for (const o of 编译(解码(fs.readFileSync(path.join(d, f)))).ops) if (o.img) assert(fs.existsSync(path.join(图, o.img + '.jpg')), '缺照片：' + o.img);
+}
 assert.strictEqual(解析('\n# 备注\n【我】 好')[0].arg, '好');
 assert.strictEqual(解码(Buffer.from([0xc4, 0xe3])), '你');
 assert.strictEqual(解码(Buffer.from('\uFEFF你')), '你');

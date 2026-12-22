@@ -77,7 +77,7 @@ window.content=async s=>{tex('C',await image(s),3,1)};
 const io=x=>x<=0?0:x>=1?1:x*x*x*(10-15*x+6*x*x),N=(x,s)=>{const f=k=>{const v=Math.sin(k*127.1+s*311.7)*43758.5453;return(v-Math.floor(v))*2-1},i=Math.floor(x),y=x-i,e=y*y*(3-2*y);return f(i)*(1-e)+f(i+1)*e};
 // 电压不稳：几次深浅不一的闪
 function flick(x){const p=[[0,.7],[.05,.1],[.12,.85],[.17,.35],[.26,.0],[.55,.9],[.63,.2],[.68,.97],[.98,.55],[1.05,.05],[1.3,0]];let v=0;for(const[a,b]of p)if(x>=a)v=b;return v}
-const VIEW={all:[960,720,.69],bbs:[600,430,1.62],bbs2:[600,640,1.62],chat:[1370,500,1.5],acro:[1290,470,2.15],ai:[540,500,1.5],photo:[910,510,1.3],cam:[980,455,1.72],router:[850,440,1.5],corner:[1470,1165,1.75],lab:[960,585,1.07]};
+const VIEW={all:[960,720,.69],bbs:[600,430,1.62],bbs2:[600,640,1.62],chat:[1370,500,1.5],acro:[1290,470,2.15],ai:[540,500,1.5],photo:[910,510,1.3],cam:[980,455,1.72],router:[850,440,1.5],corner:[1470,1165,1.75],lab:[960,585,1.07],add:[930,610,1.75]};
 function target(n,x){const qw=at(1,.5)[0]-at(0,.5)[0];if(n==='room')return[1130,650-6*Math.min(1,x/8),2200*(1-.035*Math.min(1,x/9))];if(n==='desk')return[1010,560,1330];
   const v=VIEW[n],z=v[2]*(1+.022*(1-Math.exp(-x/6))),w=1920/z,h=w*9/16,lim=(c,s,L)=>n==='all'?c:Math.min(L-s/2+30,Math.max(s/2-30,c)),c=at(lim(v[0],w,1920)/1920,lim(v[1],h,1440)/1440);return[c[0],c[1],qw/z]}
 function camera(t){let c=null,last=0;for(const o of TL.ops){if(o.type!=='cam'||o.t>t)continue;const from=c?c(o.t):target('room',o.t),n=o.to,s=o.t,d=o.d;

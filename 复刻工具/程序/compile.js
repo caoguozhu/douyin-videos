@@ -6,16 +6,18 @@ const 节奏 = { 每字阅读: 0.12, 最短阅读: 0.9, 打字: 1, AI每字: 0.0
 // 每个窗口的位置，和鼠标会去的地方。舞台是 1920×1080
 const 窗口 = {
   网页: { id: 'bbs', at: [700, 300] }, 聊天: { id: 'chat', at: [1200, 742] }, AI: { id: 'ai', at: [430, 752] },
-  分析: { id: 'lab', at: [960, 700] },
+  分析: { id: 'lab', at: [960, 700] }, 好友: { id: 'add', at: [900, 480] },
   照片: { id: 'photo', at: [880, 500] }, 视频: { id: 'cam', at: [1130, 560] }, 路由器: { id: 'router', at: [900, 640] },
 };
-const 点 = { 发送: [1690, 826], AI发送: [872, 792], 聊天框: [1180, 752], AI框: [420, 742], 弹窗: [1770, 1300], 刷新: [372, 118], 图片: [1120, 590], 接受: [1290, 585], 关分析: [1826, 98] };
+const 点 = { 确定: [1120, 822], 验证框: [560, 520], 提交: [905, 520], 好友框: [900, 610], 发送: [1690, 826], AI发送: [872, 792], 聊天框: [1180, 752], AI框: [420, 742], 弹窗: [1770, 1300], 刷新: [372, 118], 图片: [1120, 590], 接受: [1290, 585], 关分析: [1826, 98] };
 const 说明 = {
   时间: 1, 镜头: 1, 字幕: 1, 对方: 1, 我: 1, 问AI: 1, AI: 1, 关闭聊天: 0, 停: 1, 黑屏: 1, 名字: 1, 系统: 1, 抖动: 0, 我打字: 1, 删字: 0, 工具: 1, 越界: 1,
   帖子: 1, 回帖: 1, 滚动: 1, 上线: 0, 发照片: 1, 看照片: 0, 照片信息: 1, 藏头: 1, 视频: 0, 闪灯: 0, 开门: 0, 断线: 0, 设备: 1, 断电: 0, 声音: 1, 配乐: 1,
+  换人: 1, 群聊: 1, 新闻: 1, 空间: 1, 验证页: 1, 填答案: 1, 看图: 1, 三路查: 1, 拆局: 1, 推身高: 1, 加好友: 1, 拦截: 1,
   桌面: 1, 查卷宗: 1, 比签名: 1, 看影子: 1, 查资金: 1, 圈出: 1,
 };
-const 照片表 = { 发卡: 'clip', 银行: 'yard' };
+const 照片表 = { 发卡: 'clip', 银行: 'yard', 雨夜车: 'rain', 老板车: 'boss', 车主车: 'club', 模糊原片: 'rainraw', 居民楼: 'home', 病房: 'ward', 病房倒影: 'ward2', 小票: 'slip', 缴费单: 'bill', 挂件: 'drop', 车内: 'cabin' };
+const 锚 = require('./照片点.json');   // 每张照片上，车牌、后视镜等东西在哪
 const 声音表 = { 敲门: 'knock', 关窗: 'window', 重音: 'boom' };
 
 function 解码(buf) {
@@ -85,7 +87,7 @@ function 打字(text, t, rnd) {
 }
 
 function 编译(text) {
-  const ops = [], rnd = 随机(2008); let t = 0.3, 钟 = { t: 0, s: 21 * 3600 }, 关了 = false, 草稿 = null, 手 = [1000, 620], 前台 = '', 上 = '', 相机有 = false, 照片有 = false, 断了 = false, 我名 = '林建平', 分析前 = '', 对方数 = 0;
+  const ops = [], rnd = 随机(2008); let t = 0.3, 钟 = { t: 0, s: 21 * 3600 }, 关了 = false, 草稿 = null, 手 = [1000, 620], 前台 = '', 上 = '', 相机有 = false, 照片有 = false, 断了 = false, 我名 = '林建平', 分析前 = '', 对方数 = 0, 验 = null;
   const add = (type, o = {}) => { const x = { type, t, ...o }; ops.push(x); return x; };
   const 时分秒 = () => { const s = Math.floor(钟.s + t - 钟.t) % 86400; return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); };
   const 阅读 = s => Math.max(节奏.最短阅读, [...s].length * 节奏.每字阅读);
@@ -113,13 +115,36 @@ function 编译(text) {
   };
   for (const { cmd, arg, n } of 解析(text)) {
     const 错 = w => { throw new Error(`剧本第 ${n} 行有问题：${w}`); };
-    if (关了 && ['对方', '我', '名字', '系统', '抖动', '我打字', '删字', '发照片', '藏头'].includes(cmd)) 错(`聊天窗口已经关了，后面不能再写 [${cmd}]`);
+    if (关了 && ['对方', '我', '名字', '系统', '抖动', '我打字', '删字', '发照片', '藏头', '群聊'].includes(cmd)) 错(`聊天窗口已经关了，后面不能再写 [${cmd}]`);
     if (草稿 && ['我', '我打字', '关闭聊天'].includes(cmd)) 错(`[我打字] 之后要先写 [删字]，才能写 [${cmd}]`);
     if (['闪灯', '开门', '断线'].includes(cmd) && !相机有) 错(`[${cmd}] 前面要先有 [视频]`);
     if (断了 && !['黑屏', '停', '声音'].includes(cmd)) 错('断电之后只能写 [黑屏]、[停]、[声音]');
     switch (cmd) {
       case '时间': { const [h, m] = arg.split(':').map(Number); 钟 = { t, s: h * 3600 + m * 60 }; add('clock', { s: 钟.s }); break; }
       case '名字': { const [text, 像] = 拆(arg); add('name', { text, av: 像 === '男' ? 'm' : 'g' }); break; }
+      case '换人': { const [text, 像] = 拆(arg), 图 = { 男: 'm', 女: 'g', 妈: 'mom', 店: 'shop', 群: 'club', 空: 'none' }; if (像 && !图[像]) 错(`头像只能是：${Object.keys(图).join('、')}`); add('who', { text, av: 图[像] || 'p' }); 关了 = false; 到前台('chat'); break; }
+      case '群聊': { const [who, text] = 拆(arg); if (!text) 错('要写成 谁 | 说了什么'); 到前台('chat'); t += 0.5; add('chat', { who: '对方', by: who, text, time: 时分秒() }); 对方数++; t += 阅读(text); break; }
+      case '新闻': { const [title, from, body, 图] = 拆(arg); if (图 && !照片表[图]) 错('没有这张照片'); add('page', { k: 'news', title, from, body, img: 照片表[图], top: '本地新闻', url: 'http://news.lingang.local/2012/1217/' }); 到前台('bbs'); break; }
+      case '空间': { const [who, body, 图, when, via] = 拆(arg); if (!照片表[图]) 错('没有这张照片'); add('page', { k: 'zone', title: who, body, img: 照片表[图], from: when, via, top: who + '的空间', url: 'http://zone.lingang.local/u/30774/' }); 到前台('bbs'); break; }
+      case '验证页': { const [q, 秒] = 拆(arg); if (!(Number(秒) > 0)) 错('要写成 问题 | 180'); 验 = add('page', { k: 'quiz', title: q, from: Number(秒), top: '身份验证', url: 'http://verify.lingang.local/q/1218', end: 1e9, left: 5, ans: null, ok: 1e9 }); 到前台('bbs'); break; }
+      case '填答案': {
+        if (!验) 错('[填答案] 前面要先有 [验证页]'); const [a, 剩] = 拆(arg); if (!(Number(剩) > 0)) 错('要写成 答案 | 剩几秒'); 到前台('bbs'); 看('网页'); t += 0.6; 移(点.验证框, 12); 点击('');
+        const r = 打字(a, t + 0.1, rnd); add('type', { box: 'quiz', steps: r.steps, keys: r.keys, end: 1e9 }); t = r.end + 0.2; 移(点.提交, 8); 点击('quiz'); 验.end = t; 验.left = Number(剩); 验.ok = t + 0.5; add('pass', { at: t + 0.5 }); t += 2.2; break;
+      }
+      case '加好友': { const [号, 话] = 拆(arg); if (!话) 错('要写成 号码 | 验证信息'); add('add', { no: 号 }); 到前台('add'); 看('好友'); t += 1.6; 移(点.好友框, 12); 点击(''); const r = 打字(话, t + 0.15, rnd); add('type', { box: 'add', steps: r.steps, keys: r.keys, end: 1e9 }); t = r.end + 0.5; 移(点.确定, 6); t += 0.35; break; }
+      case '拦截': { const [a, b, c] = 拆(arg); add('block', { a, b: b || '', c: c || '' }); t += 3.4; add('close', { id: 'add' }); add('close', { id: 'chat' }); 关了 = true; if (前台 === 'add' || 前台 === 'chat') 前台 = ''; t += 0.6; break; }
+      case '看图': case '三路查': case '拆局': case '推身高': {
+        const a = 拆(arg); let o, dur;
+        if (cmd === '看图') {
+          const 图 = 照片表[a[1]], P = 锚[a[1]]; if (!图 || !P) 错(`能分析的照片：${Object.keys(锚).join('、')}`); const 标 = [], 旁 = [];
+          for (const x of a.slice(2)) { const m = x.match(/^(.+?)[=＝](.+)$/); if (!m) 错('标注要写成 位置=说明'); if (m[1] === '旁') 旁.push(m[2]); else { if (!P[m[1]]) 错(`这张照片能标：${Object.keys(P).join('、')}`); 标.push([m[2], ...P[m[1]]]); } }
+          o = { k: 'photo', img: 图, raw: a[1] === '雨夜车' ? 'glare' : a[1] === '病房倒影' ? 'ward' : '', tags: 标, side: 旁, title: 'AI 助手 - ' + a[0] }; dur = 3 + 标.length * 1.15 + 旁.length * 0.7;
+        }
+        if (cmd === '三路查') { if (a.length !== 5) 错('要写成 一路 | 二路 | 三路 | 找到什么 | 说明'); o = { k: 'three', a, title: 'AI 助手 - 三路同时查' }; dur = 9.6; }
+        if (cmd === '拆局') { if (a.length !== 8) 错('要写两列，每列一个标题加三句，共 8 段'); o = { k: 'trap', a, title: 'AI 助手 - 这是个局' }; dur = 9.5; }
+        if (cmd === '推身高') { const [甲, 高1, 高2] = a; if (!(高1 > 0 && 高2 > 0)) 错('要写成 名字 | 182 | 171'); o = { k: 'tall', name: 甲, a: +高1, b: +高2, title: 'AI 助手 - 坐高反推身高' }; dur = 8.4; }
+        if (前台 !== 'lab') 分析前 = 前台; add('lab', { ...o, dur }); 前台 = 'lab'; add('raise', { id: 'lab' }); 看('分析'); t += dur + 1; break;
+      }
       case '桌面': add('icons', { names: 拆(arg) }); break;
       case '停': t += Number(arg); break;
       case '声音': add('sound', { id: 声音表[arg] }); t += 0.9; break;
@@ -146,7 +171,7 @@ function 编译(text) {
       case '我': 发送('chat', arg); add('chat', { who: '我', text: arg, time: 时分秒() }); t += 0.5; break;
       case '我打字': 草稿 = 输入('chat', arg); 移(点.发送); t += 0.25; break;
       case '删字': if (!草稿) 错('[删字] 前面要先有 [我打字]'); 草稿.end = t; 草稿 = null; add('erase'); t += 0.5; break;
-      case '发照片': 到前台('chat'); { const [text, 图] = 拆(arg); if (图 && !照片表[图]) 错(`照片只能是：${Object.keys(照片表).join('、')}`); add('typing', { end: t + 1.1 }); t += 1.1; add('pic', { text, img: 照片表[图] || 'clip', time: 时分秒() }); } t += 1.1; break;
+      case '发照片': 到前台('chat'); { const [text, 图, 谁] = 拆(arg); if (图 && !照片表[图]) 错(`照片只能是：${Object.keys(照片表).join('、')}`); add('typing', { end: t + 1.1 }); t += 1.1; add('pic', { text, by: 谁, img: 照片表[图] || 'clip', time: 时分秒() }); } t += 1.1; break;
       case '看照片': 移(点.图片, 12); 点击(''); t += 0.02; 点击(''); 到前台('photo'); 照片有 = true; add('load'); t += 0.1; 看('照片'); t += 1.7; break;
       case '照片信息': if (!照片有) 错('[照片信息] 前面要先有 [看照片]'); 移([1150, 420], 20); 点击(''); add('info', { rows: 拆(arg) }); t += 1.0 + 拆(arg).length * 0.35; break;
       case '抖动': t += 0.3; add('shake', { end: t + 0.65 }); t += 1.1; break;
