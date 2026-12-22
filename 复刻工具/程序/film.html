@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><title>摄影机</title>
+<style>*{margin:0;padding:0}body{width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+
+#c{display:none}</style>
+<canvas id="c" width="1920" height="1080"></canvas><canvas id="o" width="1920" height="1080"></canvas>
+<script id="fs" type="x">#version 300 es
+precision highp float;out vec4 O;
+uniform sampler2D uL,uR,uS,uC,uN;      // 台灯、夜光、屏幕光 三张分层渲染的房间，和屏幕内容
+uniform mat3 H;                     // 房间画面 → 屏幕坐标
+uniform vec4 cam,pre;               // 中心xy、宽、旋转；上一帧的（用来做运动模糊）
+uniform float t,kL,kR,kS,fold,glow,subA,foc;uniform vec2 seed;
+const vec2 P=vec2(2304.,1296.);
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 lin(vec3 c){return c*c*(c*.2+.8);}
+vec2 toPlate(vec2 s,vec4 c){vec2 d=(s-.5)*vec2(c.z,-c.z*9./16.);float a=c.w;d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;return c.xy+d;}
+vec3 scene(vec2 p,float r,float soft){
+  vec2 q=p/P;vec3 hh=H*vec3(p,1.);vec2 u=hh.xy/hh.z;
+  vec2 v=u-.5;vec2 b=.5+v*(1.+.022*dot(v,v)*4.*.5)*1.004;       // 显像管微凸，边缘内容略向外弯
+  float px=cam.z/1920.;                                            // 每个输出像素占多少房间像素
+  float e=max(px*.0012,.0016);vec2 m=smoothstep(vec2(0.),vec2(e*1.3),b)*smoothstep(vec2(0.),vec2(e*1.3),1.-b);
+  float cr=length(max(abs(b-.5)-vec2(.482),0.)*vec2(1.,.75));float in_=m.x*m.y*(1.-smoothstep(.016,.0185,cr));
+  vec2 g=smoothstep(vec2(-.012),vec2(0.),u)*smoothstep(vec2(-.012),vec2(0.),1.-u);float gl=g.x*g.y;
+  vec3 c=vec3(0.);
+  if(in_<1.){ // 屏幕里面看不到房间，不用算
+    vec3 avg=lin(textureLod(uC,vec2(.5),8.).rgb)*.7+lin(textureLod(uC,clamp(b,0.,1.),6.5).rgb)*.3;
+    c=(lin(textureLod(uL,q,0.).rgb)*vec3(1.04,.98,.9)*kL*3.6+lin(textureLod(uR,q,0.).rgb)*kR+lin(textureLod(uS,q,0.).rgb)*(1.-gl)*avg*kS*.2)*(1.-in_);
+  }
+  if(in_>0.){
+    vec2 f=b;f.y=.5+(b.y-.5)/max(fold,.002);float on=step(abs(f.y-.5),.5);
+    vec2 ca=v*(.00022+.0005*dot(v,v))+vec2(.30/1280.,0.);
+    vec3 s=soft<.06?vec3(textureLod(uC,f+ca,0.).r,textureLod(uC,f,0.).g,textureLod(uC,f-ca,0.).b):vec3(textureLod(uC,f+ca,soft).r,textureLod(uC,f,soft).g,textureLod(uC,f-ca,soft).b);s=lin(s);
+    float rows=1080./(cam.z*9./16./(1./length(vec2(H[1][1],0.)/hh.z))*960.);  // 一条扫描线占几个输出像素
+    float sl=1.,amp=.20*smoothstep(1.9,3.4,rows);if(amp>0.)sl=1.-amp*(.5-.5*cos(6.28318*b.y*960.));
+    vec3 mask=vec3(1.);if(rows>2.3){vec3 k=abs(fract(b.x*1920.+vec3(0.,.333,.667))-.5)*4.-1.;mask+=.16*smoothstep(2.3,4.,rows)*k;}
+    float lum=dot(s,vec3(.3,.6,.1));s*=mix(sl,1.,lum*.35)*mask;
+    float bz=abs(fract(b.y*1.1-t*.37)-.5)*2.;float band=.982+.036*bz*bz*(3.-2.*bz);                   // 扫描和快门不同步的淡淡滚动
+    float fall=1.-.20*dot(v,v)*2.;
+    vec3 bl=lin(textureLod(uC,f,5.).rgb)*.15;
+    vec3 e_=(s*.86+bl*.7)*vec3(.96,.99,1.05)*band*fall*on*glow;
+    c+=in_*(e_+vec3(.0035,.004,.0045)*glow);
+  }else c+=lin(textureLod(uC,clamp(b,0.,1.),5.).rgb)*kS*.05*exp(-60.*length(max(abs(u-.5)-.5,0.)));
+  return c;}
+void main(){
+  vec2 s=gl_FragCoord.xy/vec2(1920.,1080.);vec2 n=(s-.5)*vec2(1.,.5625);float r=dot(n,n)*4.;
+  float soft=foc+1.1*smoothstep(.35,1.25,r);
+  vec2 a=toPlate(s,cam),b=toPlate(s,pre);vec3 c;
+  if(length(a-b)>cam.z/1920.*3.){c=vec3(0.);float j=texelFetch(uN,ivec2(gl_FragCoord.xy+seed*1.7)&511,0).b;for(int i=0;i<6;i++)c+=scene(mix(a,b,(float(i)+j)/6.*.5),r,soft);c/=6.;}else c=scene(a,r,soft);
+  c*=1.-.42*smoothstep(.15,1.35,r);
+  c*=1.-subA*.62*smoothstep(.30,.02,s.y);
+  c*=.97;c=mix(c,.55+(1.-exp(-(c-.55)*1.55))*.42,step(.55,c));c=c*(c+.035)/(c+.05);
+  c=clamp(c,0.,1.);c=1.138*sqrt(c)-.138*c;
+  float L=dot(c,vec3(.3,.6,.1));c=mix(c,c*vec3(1.03,1.,.96),L)+(1.-L)*vec3(-.004,.002,.008);
+  vec4 nz=texelFetch(uN,ivec2(gl_FragCoord.xy+seed)&511,0);float g=nz.r-.5+(nz.g-.5)*.6;
+  c+=g*(.050*(1.-L)*(.35+L)+.012);
+  O=vec4(c,1.);}
+</script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const gl=$('c').getContext('webgl2',{preserveDrawingBuffer:true,antialias:false}),out=$('o').getContext('2d',{willReadFrequently:false});
+let pr,U={},Q,Hi,T={};
+function solve(q){ // 单位方块 → 四边形 的透视矩阵，再求逆
+  const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/D,h=(dx1*dy3-dx3*dy1)/D;
+  const m=[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1],[a,b,c,d,e,f,G,Hh,i]=m,det=a*(e*i-f*Hh)-b*(d*i-f*G)+c*(d*Hh-e*G);
+  return{f:m,i:[e*i-f*Hh,c*Hh-b*i,b*f-c*e,f*G-d*i,a*i-c*G,c*d-a*f,d*Hh-e*G,b*G-a*Hh,a*e-b*d].map(v=>v/det)}}
+const at=(u,v)=>{const m=Q.f,w=m[6]*u+m[7]*v+m[8];return[(m[0]*u+m[1]*v+m[2])/w,(m[3]*u+m[4]*v+m[5])/w]};
+const tex=(n,im,k,mip)=>{const x=T[n]||(T[n]=gl.createTexture());gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(mip)gl.generateMipmap(gl.TEXTURE_2D)};
+const image=async s=>{const i=new Image();i.src=s;await i.decode();return i};
+window.init=async(tl,m,quad)=>{window.TL=tl;
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+  pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent));gl.linkProgram(pr);gl.useProgram(pr);
+  {const n=512,a=new Uint8Array(n*n*4);let s=9;const r=()=>(s=s*48271%2147483647)/2147483647;const lo=Float32Array.from({length:n*n},r);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,w=(x+1)%n,z=(y+1)%n;a[i*4]=255*((lo[i]+lo[y*n+w]+lo[z*n+x]+lo[z*n+w])/4*1.5-.25);a[i*4+1]=255*r();a[i*4+2]=255*r();a[i*4+3]=255}
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,a);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)}
+  for(const n of['uN','uL','uR','uS','uC','H','cam','pre','t','kL','kR','kS','fold','glow','subA','foc','seed'])U[n]=gl.getUniformLocation(pr,n);
+  Q=solve(quad.map(([x,y])=>[x*2304,y*1296]));const i=Q.i;gl.uniformMatrix3fv(U.H,false,[i[0],i[3],i[6],i[1],i[4],i[7],i[2],i[5],i[8]]);
+  tex('L',await image(m.lamp),0,1);tex('R',await image(m.room),1,1);tex('S',await image(m.screen),2,1);['uL','uR','uS','uC','uN'].forEach((n,k)=>gl.uniform1i(U[n],k));};
+window.content=async s=>{tex('C',await image(s),3,1)};
+const io=x=>x<=0?0:x>=1?1:x*x*x*(10-15*x+6*x*x),N=(x,s)=>{const f=k=>{const v=Math.sin(k*127.1+s*311.7)*43758.5453;return(v-Math.floor(v))*2-1},i=Math.floor(x),y=x-i,e=y*y*(3-2*y);return f(i)*(1-e)+f(i+1)*e};
+// 电压不稳：几次深浅不一的闪
+function flick(x){const p=[[0,.7],[.05,.1],[.12,.85],[.17,.35],[.26,.0],[.55,.9],[.63,.2],[.68,.97],[.98,.55],[1.05,.05],[1.3,0]];let v=0;for(const[a,b]of p)if(x>=a)v=b;return v}
+const VIEW={all:[960,720,.69],bbs:[600,430,1.62],bbs2:[600,640,1.62],chat:[1370,500,1.5],acro:[1290,470,2.15],ai:[540,500,1.5],photo:[910,510,1.3],cam:[980,455,1.72],router:[850,440,1.5],corner:[1470,1165,1.75],lab:[960,585,1.07],add:[930,610,1.75]};
+function target(n,x){const qw=at(1,.5)[0]-at(0,.5)[0];if(n==='room')return[1130,650-6*Math.min(1,x/8),2200*(1-.035*Math.min(1,x/9))];if(n==='desk')return[1010,560,1330];
+  const v=VIEW[n],z=v[2]*(1+.022*(1-Math.exp(-x/6))),w=1920/z,h=w*9/16,lim=(c,s,L)=>n==='all'?c:Math.min(L-s/2+30,Math.max(s/2-30,c)),c=at(lim(v[0],w,1920)/1920,lim(v[1],h,1440)/1440);return[c[0],c[1],qw/z]}
+function camera(t){let c=null,last=0;for(const o of TL.ops){if(o.type!=='cam'||o.t>t)continue;const from=c?c(o.t):target('room',o.t),n=o.to,s=o.t,d=o.d;
+    c=T=>{const k=io((T-s)/d),b=target(n,Math.max(0,T-s));if(k>=1)return b;const w=from[2]*Math.pow(b[2]/from[2],k),q=Math.abs(from[2]-b[2])>30?(from[2]-w)/(from[2]-b[2]):k;return[from[0]+(b[0]-from[0])*q,from[1]+(b[1]-from[1])*q,w]};last=s+d}
+  const v=c?c(t):target('room',t),a=v[2]*.0011;return{v:[v[0]+a*(N(t*.55,1)+.35*N(t*1.7,2)),v[1]+a*(N(t*.5,3)+.35*N(t*1.9,4)),v[2],.0011*N(t*.4,5)],settle:t-last}}
+window.frame=t=>{
+  let dim=0,off=-1,sub='',so=0,black=null;
+  for(const o of TL.ops){if(o.t>t)break;const x=t-o.t,on=t<o.end;
+    if(o.type==='flicker'&&on)dim=flick(x);else if(o.type==='off')off=x;
+    else if(o.type==='sub'&&on){sub=o.text;so=Math.min(1,x/.3,(o.end-t)/.3)}
+    else if(o.type==='black'&&(on||o===TL.ops[TL.ops.length-1]))black=[o.text,Math.min(1,x/.6,on?(o.end-t)/.5:1),on?Math.min(1,(o.end-t)/.45):1,x]}
+  const c=camera(t),p=camera(t-1/24),f=x=>Math.max(0,Math.min(1,x));
+  let kL=1-dim*.96,glow=1-dim*.42,fold=1,kR=.55;
+  kL*=1+.012*N(t*9,8);glow*=1+.006*N(t*11,9);
+  if(off>=0){kL=off<.04?.35:Math.exp(-(off-.04)*16)*.3;fold=Math.max(.003,1-f(off/.10)*.997);const g=f((off-.10)/.35);glow=off<.1?1+off*14:2.6*Math.pow(1-g,2.2);if(g>=1)glow=0;kR=.55+1.5*io((off-.5)/3.2)}
+  gl.uniform4fv(U.cam,c.v);gl.uniform4fv(U.pre,p.v);gl.uniform1f(U.t,t);gl.uniform1f(U.kL,kL);gl.uniform1f(U.kR,kR);gl.uniform1f(U.kS,off<0?glow:Math.max(0,1-off*7));gl.uniform1f(U.fold,fold);gl.uniform1f(U.glow,glow);gl.uniform1f(U.subA,so);
+  gl.uniform1f(U.foc,.9*Math.exp(-Math.pow((c.settle+.05)*4.2,2))+(c.settle<0?.35*f(-c.settle*2):0)); // 镜头停稳时对一下焦
+  const s=Math.round(t*24);gl.uniform2f(U.seed,(s*37.13)%311,(s*71.77)%277);gl.drawArrays(gl.TRIANGLES,0,3);
+  out.globalAlpha=1;out.drawImage($('c'),0,0);
+  if(so>0)text(sub,44,3,968,so,1);
+  if(black){const k=black[3]<.5&&t>1?f(black[3]/.5):black[2];out.globalAlpha=k;out.fillStyle='#000';out.fillRect(0,0,1920,1080);text(black[0],50,4,540,black[1]*k,0)}
+};
+const FONT='"Noto Serif CJK SC","Source Han Serif SC","STZhongsong","SimSun",serif';
+function text(s,size,sp,y,a,shadow){out.save();out.globalAlpha=a;out.font=`${size}px ${FONT}`;out.letterSpacing=sp+'px';out.textAlign='left';out.textBaseline='middle';
+  const lines=[];let l='';for(const c of String(s)){if(c==='\n'||out.measureText(l+c).width>1640){lines.push(l);l=c==='\n'?'':c}else l+=c}lines.push(l);
+  const H=size*1.55;lines.forEach((l,i)=>{const x=960-(out.measureText(l).width-sp)/2,Y=y+(i-(lines.length-1)*(shadow?1:.5))*H;
+    if(shadow){out.shadowColor='#000d';out.shadowBlur=14;out.shadowOffsetY=2;out.fillStyle='#000';out.fillText(l,x,Y);out.shadowBlur=4}out.fillStyle=shadow?'#f4f1ea':'#e9e7e2';out.fillText(l,x,Y)});out.restore()}
+// 画一帧并导出 JPEG
+window.shot=async(t,img)=>{if(img)await content(img);frame(t);const b=await new Promise(r=>$('o').toBlob(r,'image/jpeg',.94));
+  return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.slice(f.result.indexOf(',')+1));f.readAsDataURL(b)})};
+</script></html>
