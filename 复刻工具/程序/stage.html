@@ -36,6 +36,11 @@ body{width:1920px;height:1080px;overflow:hidden;background:#000;font:20px/1.5 "M
 #sub{position:absolute;bottom:56px;width:100%;text-align:center}
 #sub span{background:#000b;color:#fff;font:42px/1.5 Georgia,"Noto Serif CJK SC",SimSun,serif;padding:6px 26px;border-radius:8px}
 #black{position:absolute;inset:0;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;font:52px/1.8 "Noto Serif CJK SC",SimSun,serif}
+.tool.calm{border:2px solid #dcd7ca;background:#fff}.tool.calm b{color:#333}
+.sys{text-align:center;color:#999;font-size:19px;padding:4px 0 14px}
+.acro{border:1px solid #dcd7ca;background:#fff;border-radius:14px;padding:12px 24px;margin-bottom:20px;font-size:23px;line-height:1.7}
+.acro b{display:inline-block;width:44px;font-size:28px;line-height:1.3;margin-right:6px;text-align:center;border-radius:6px}
+.acro b.hot{background:#c8332a;color:#fff}.acro .fade{color:#c4c0b6}
 </style>
 <div id="cam">
 <svg id="bg" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs>
@@ -46,7 +51,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#000;font:20px/1.5 "M
 <g fill="#fff" opacity=".8" filter="url(#f)"><ellipse cx="380" cy="180" rx="230" ry="46"/><ellipse cx="520" cy="140" rx="130" ry="50"/><ellipse cx="1330" cy="250" rx="280" ry="50"/><ellipse cx="1480" cy="200" rx="150" ry="60"/><ellipse cx="960" cy="420" rx="260" ry="30"/></g>
 <path d="M0 640Q500 540 1050 690T1920 640V1080H0Z" fill="#6fa52f"/><path d="M0 760Q700 560 1920 830V1080H0Z" fill="url(#g)"/></svg>
 <div class="win" id="ai"><div id="aihead"><span class="star">✺</span> AI 助手</div><div class="log" id="ailog"></div><div id="aibox"></div></div>
-<div class="win" id="chat"><div id="chathead">与 . 交谈中<span>×</span></div><div class="log" id="chatlog"></div><div id="bar">A☺✂♪</div><div id="chatbox"></div><div id="btns"><b>关闭(C)</b><b>发送(S)</b></div></div>
+<div class="win" id="chat"><div id="chathead">与 <em id="nm" style="font-style:normal"></em> 交谈中<span>×</span></div><div class="log" id="chatlog"></div><div id="bar">A☺✂♪</div><div id="chatbox"></div><div id="btns"><b>关闭(C)</b><b>发送(S)</b></div></div>
 <div id="task"><b>开始</b><i>AI 助手</i><i id="tchat">与 . 交谈中</i><div id="clock"></div></div>
 <svg id="mouse" viewBox="0 0 26 36"><path d="M2 2V28L8 22L13 33L17 31L12 20H21Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>
 </div><div id="sub"></div><div id="black"></div>
@@ -60,17 +65,21 @@ function rich(s,n){let b=false,o='';for(const p of s.split('**')){const c=[...p]
 let last='';
 // 画面只由时间 t 决定；和上一帧一样就返回 false，外面直接复用上一帧
 window.draw=(tl,t)=>{
-  let cam=CAM['全景'],mouse=[960,900],clock=[0,21*3600],chat='',ai='',sub='',black='',closed=false,box={chat:null,ai:null},thinking=false;
+  let cam=CAM['全景'],mouse=[960,900],clock=[0,21*3600],chat='',ai='',sub='',black='',closed=false,name='.',shake=0,box={chat:null,ai:null},thinking=false;
   for(const o of tl.ops){ if(o.t>t) break;
     const on=t<o.end;
     if(o.type==='cam')cam=mix(cam,CAM[o.to],ease((t-o.t)/o.d));
     else if(o.type==='mouse')mouse=mix(mouse,o.to,ease((t-o.t)/.32));
     else if(o.type==='clock')clock=[o.t,o.s];
-    else if(o.type==='chat')chat+=`<div class="n ${o.who==='我'?'me':''}">${o.who==='我'?'我':'.'} ${o.time}</div><div class="m">${esc(o.text)}</div>`;
+    else if(o.type==='chat')chat+=`<div class="n ${o.who==='我'?'me':''}">${o.who==='我'?'我':esc(name)} ${o.time}</div><div class="m">${esc(o.text)}</div>`;
     else if(o.type==='aiuser')ai+=`<div class="u">${esc(o.text)}</div>`;
     else if(o.type==='think'){if(on)thinking=true}
     else if(o.type==='ai'){const n=[...o.text.replace(/\*\*/g,'')].length;ai+=`<p>${rich(o.text,on?Math.floor((t-o.t)/(o.end-o.t)*n):n)}</p>`}
-    else if(o.type==='tool')ai+=`<div class="tool"><b>${esc(o.title)}</b><i>✓</i><br>${esc(o.cmd)}<br>${esc(o.res)}</div>`;
+    else if(o.type==='tool')ai+=`<div class="tool ${o.calm?'calm':''}"><b>${esc(o.title)}</b><i>✓</i><br>${esc(o.cmd)}<br>${esc(o.res)}</div>`;
+    else if(o.type==='name')name=o.text;
+    else if(o.type==='sys')chat+=`<div class="sys">${esc(o.text)}</div>`;
+    else if(o.type==='shake'){if(on)shake=Math.round(12*Math.sin((t-o.t)*60))}
+    else if(o.type==='acro')ai+='<div class="acro">'+o.lines.map((l,i)=>{const c=[...l],hot=t>=o.hot+i*.5;return t<o.t+i*.35?'':`<div><b class="${hot?'hot':''}">${esc(c[0])}</b><span class="${t>=o.hot?'fade':''}">${esc(c.slice(1).join(''))}</span></div>`}).join('')+'</div>';
     else if(o.type==='close')closed=true;
     else if(o.type==='sub'){if(on)sub=`<span>${esc(o.text)}</span>`}
     else if(o.type==='black'){if(on||o===tl.ops[tl.ops.length-1])black=esc(o.text)}
@@ -81,7 +90,7 @@ window.draw=(tl,t)=>{
   const inp=(s,hint)=>s?esc(s.text)+'<span class="c cur"></span>'+(s.py?`<div class="ime">${s.py}<div>1.${s.cand}</div></div>`:''):blink+(hint?`<span class="dim">${hint}</span>`:'');
   const cb=inp(box.chat),ab=inp(box.ai,'回复…')+`<div id="aisend" style="${box.ai&&box.ai.text?'background:#d97757':''}">↑</div>`;
   const sec=Math.floor(clock[1]+t-clock[0])%86400,ck=[sec/3600,sec/60%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
-  const key=JSON.stringify([cam,mouse,chat,ai,sub,black,closed,cb,ab,ck]);
+  const key=JSON.stringify([cam,mouse,chat,ai,sub,black,closed,cb,ab,ck,name,shake]);
   if(key===last)return false; last=key;
   $('cam').style.transform=`translate(${960-cam[0]*cam[2]}px,${540-cam[1]*cam[2]}px) scale(${cam[2]})`;
   $('mouse').style.left=mouse[0]+'px';$('mouse').style.top=mouse[1]+'px';
@@ -89,6 +98,7 @@ window.draw=(tl,t)=>{
   for(const i of['chatlog','ailog'])$(i).scrollTop=1e6;
   for(const m of document.querySelectorAll('.ime')){const c=m.parentNode.querySelector('.cur');m.style.left=Math.min(c.offsetLeft+8,m.parentNode.clientWidth-m.offsetWidth-8)+'px';m.style.top=c.offsetTop+30+'px'}
   $('chat').style.display=$('tchat').style.display=closed?'none':'';
+  $('nm').textContent=name;$('tchat').textContent=`与 ${name} 交谈中`;$('chat').style.transform=`translate(${shake}px,${-shake/2}px)`;
   $('sub').innerHTML=sub;$('black').style.display=black?'flex':'none';$('black').textContent=black;
   return true;
 };

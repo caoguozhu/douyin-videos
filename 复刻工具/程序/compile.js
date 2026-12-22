@@ -5,7 +5,10 @@ const 节奏 = {
   每字阅读: 0.13, 最短阅读: 1.0, 打字每词: 0.26, 发送前停顿: 0.35,
   AI思考: 0.9, AI每字: 0.055, AI段后: 0.7, 镜头: 0.7, 黑屏: 3.2,
 };
-const 命令 = ['时间', '镜头', '字幕', '对方', '我', '问AI', 'AI', '关闭聊天', '停', '黑屏'];
+const 命令 = ['时间', '镜头', '字幕', '对方', '我', '问AI', 'AI', '关闭聊天', '停', '黑屏',
+  '名字', '系统', '抖动', '我打字', '删字', '工具', '越界', '藏头'];
+const 可空 = ['关闭聊天', '抖动', '删字'];
+const 要聊天窗口 = ['对方', '我', '名字', '系统', '抖动', '我打字', '删字'];
 const 鼠标 = {
   chat: { input: [1180, 735], send: [1690, 813] },
   ai: { input: [420, 745], send: [872, 790] },
@@ -29,7 +32,7 @@ function 解析(text) {
     if (!m) 出错('每行要以 [命令] 开头');
     const [, cmd, arg] = m;
     if (!命令.includes(cmd)) 出错(`不认识 [${cmd}]，可用的有：${命令.join('、')}`);
-    if (!arg && cmd !== '关闭聊天') 出错('后面缺内容');
+    if (!arg && !可空.includes(cmd)) 出错('后面缺内容');
     if (cmd === '停' && !(Number(arg) >= 0)) 出错('[停] 后面要写秒数，比如 1.5');
     if (cmd === '时间' && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(arg)) 出错('时间要写成 21:46 这样（英文冒号）');
     if (cmd === '镜头' && !['聊天', 'AI', '全景'].includes(arg)) 出错('镜头只能是：聊天、AI、全景');
@@ -58,7 +61,7 @@ function 打字(text, t) {
 }
 
 function 编译(text) {
-  const ops = []; let t = 0.6, clock = { t: 0, s: 21 * 3600 }, closed = false;
+  const ops = []; let t = 0.6, clock = { t: 0, s: 21 * 3600 }, closed = false, 草稿 = null;
   const add = (type, o = {}) => ops.push({ type, t, ...o });
   const hhmmss = () => {
     const s = Math.floor(clock.s + t - clock.t) % 86400;
@@ -73,8 +76,31 @@ function 编译(text) {
   };
   let 上一条 = '';
   for (const { cmd, arg } of 解析(text)) {
-    if (closed && (cmd === '对方' || cmd === '我')) throw new Error(`聊天窗口已经关了，后面不能再写 [${cmd}]`);
+    if (closed && 要聊天窗口.includes(cmd)) throw new Error(`聊天窗口已经关了，后面不能再写 [${cmd}]`);
+    if (草稿 && ['我', '我打字', '关闭聊天'].includes(cmd)) throw new Error(`[我打字] 之后要先写 [删字]，才能写 [${cmd}]`);
     switch (cmd) {
+      case '名字': add('name', { text: arg }); break;
+      case '系统': t += 0.4; add('sys', { text: arg }); t += 1.2; break;
+      case '抖动': t += 0.3; add('shake', { end: t + 0.7 }); t += 1.2; break;
+      case '我打字': {
+        add('mouse', { to: 鼠标.chat.input }); t += 0.35;
+        const r = 打字(arg, t);
+        草稿 = { type: 'type', t, box: 'chat', steps: r.steps, end: 1e9 };
+        ops.push(草稿); t = r.end; add('mouse', { to: 鼠标.chat.send }); t += 0.5; break;
+      }
+      case '删字':
+        if (!草稿) throw new Error('[删字] 前面要先有 [我打字]');
+        草稿.end = t; 草稿 = null; add('erase'); t += 0.4; break;
+      case '工具': case '越界': {
+        const [title, c, res] = arg.split('|').map(s => s.trim());
+        add('tool', { title, cmd: c || '', res: res || '', calm: cmd === '工具' }); t += 1.8; break;
+      }
+      case '藏头': {
+        const lines = arg.split('|').map(s => s.trim()).filter(Boolean);
+        const 亮 = t + lines.length * 0.35 + 0.6;
+        add('acro', { lines, hot: 亮 });
+        t = 亮; lines.forEach(() => { add('beat'); t += 0.5; }); t += 0.8; break;
+      }
       case '时间': { const [h, m] = arg.split(':').map(Number); clock = { t, s: h * 3600 + m * 60 }; add('clock', { s: clock.s }); break; }
       case '镜头': add('cam', { to: arg, d: 节奏.镜头 }); t += 节奏.镜头 + 0.1; break;
       case '字幕': { const d = 阅读(arg) + 0.4; add('sub', { text: arg, end: t + d }); t += d; break; }
